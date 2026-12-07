@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 ① -->
+<resources>
+    <string name="title_member">로그인</string>
+    <string name="title_main">메뉴</string>
+    <string name="menu_symptom">증상 입력</string>
+    <string name="menu_schedule">일정 조회</string>
+    <string name="menu_reservation">내 예약</string>
+    <string name="menu_schedule_input">일정 입력</string>
+    <string name="menu_logout">로그아웃</string>
+</resources>

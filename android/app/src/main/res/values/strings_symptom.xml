@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 ② -->
+<resources>
+    <string name="title_symptom_input">증상 입력</string>
+    <string name="title_analysis_result">추천 진료과</string>
+</resources>

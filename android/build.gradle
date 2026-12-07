@@ -1,0 +1,4 @@
+// 담당: 고영창 (공통) | 최상위 빌드 파일
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

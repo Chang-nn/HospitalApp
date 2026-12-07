@@ -1,0 +1,9 @@
+# owner: Ko (leader, common) | contract v2.0 | pip install -r requirements.txt
+# ASCII only: Korean text here breaks pip on Korean Windows (cp949)
+Flask>=3.0,<4
+flask-jwt-extended>=4.6,<5
+bcrypt>=4.1
+PyMySQL>=1.1
+cryptography>=42
+python-dotenv>=1.0
+pytest>=8.0

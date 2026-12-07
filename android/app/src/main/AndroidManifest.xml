@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) | 화면 7개를 미리 등록했다. 팀원은 이 파일을 수정하지 않는다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <application
+        android:name=".HospitalApp"
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Hospital"
+        android:usesCleartextTraffic="true">
+
+        <!-- ① 고영창 -->
+        <activity
+            android:name=".ui.member.MemberView"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.member.MainActivity" android:exported="false" />
+
+        <!-- ② 고영창 -->
+        <activity android:name=".ui.symptom.SymptomInputView" android:exported="false" />
+        <activity android:name=".ui.symptom.AnalysisResultView" android:exported="false" />
+
+        <!-- ③ 최비아 -->
+        <activity android:name=".ui.schedule.ScheduleView" android:exported="false" />
+
+        <!-- ④ 이동은 -->
+        <activity android:name=".ui.reservation.ReservationView" android:exported="false" />
+
+        <!-- ⑤ 박세진 -->
+        <activity android:name=".ui.scheduleinput.ScheduleInputView" android:exported="false" />
+    </application>
+</manifest>

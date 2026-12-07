@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) -->
+<resources>
+    <color name="primary">#1E6FB8</color>
+    <color name="primary_dark">#134C80</color>
+    <color name="accent">#2BA88F</color>
+    <color name="emergency">#C62828</color>
+</resources>
