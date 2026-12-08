@@ -55,6 +55,14 @@ public interface ScheduleQueryApi {
                                              @Query("date") String date);
 
     /**
+     * 그날의 시간대를 예약된 것(status = BOOKED)까지 함께 받는다. 시간 선택 화면에서
+     * 예약된 시간을 회색으로 보여 주고 누를 수 없게 할 때 쓴다.
+     */
+    @GET("doctors/{doctorId}/available-slots?includeBooked=true")
+    Call<List<TimeSlotDto>> getSlotsWithBooked(@Path("doctorId") long doctorId,
+                                              @Query("date") String date);
+
+    /**
      * 로그인한 의료진의 오늘 이후 일정을 예약 상태와 관계없이 조회한다.
      *
      * @return 본인 일정 목록을 반환하는 요청

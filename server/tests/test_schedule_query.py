@@ -80,6 +80,15 @@ def test_availability_filters_and_sorts_slots_and_dates(client, login, sql):
     assert set(slots[0]) == {"slotId", "doctorId", "startAt", "endAt", "status"}
     assert client.get(f"{base}/available-slots?date={past.date()}", headers=headers).get_json() == []
 
+    # includeBooked=true: 예약된 시간도 BOOKED 로 함께, 지난 시간은 여전히 빠진다
+    response = client.get(f"{base}/available-slots?date={first_day}&includeBooked=true", headers=headers)
+    assert response.status_code == 200
+    assert [(slot["startAt"], slot["status"]) for slot in response.get_json()] == [
+        (early.isoformat(), "AVAILABLE"),
+        (booked.isoformat(), "BOOKED"),
+        (late.isoformat(), "AVAILABLE"),
+    ]
+
     response = client.get(base + "/available-dates", headers=headers)
     assert response.status_code == 200
     assert response.get_json() == [first_day.isoformat(), second_day.isoformat()]

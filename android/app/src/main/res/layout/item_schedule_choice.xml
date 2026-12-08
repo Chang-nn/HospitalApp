@@ -1,17 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 최비아 ③ | 진료과·의료진 선택 카드 -->
+<!-- 담당: 최비아 ③ | 진료과·의료진·날짜·시간 선택 카드
+     이미 예약된 시간은 회색 바탕·흐린 글자에 "예약 마감" 표시가 붙고 누를 수 없다 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/Widget.Hospital.Card.Choice"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/space_s">
 
-    <TextView
-        android:id="@+id/schedule_item_text"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:minHeight="@dimen/list_item_min_height"
-        android:padding="@dimen/space_l"
-        android:textAppearance="@style/TextAppearance.Hospital.Subtitle" />
+        android:orientation="horizontal"
+        android:padding="@dimen/space_l">
+
+        <TextView
+            android:id="@+id/schedule_item_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.Hospital.Subtitle" />
+
+        <TextView
+            android:id="@+id/schedule_booked_badge"
+            style="@style/Widget.Hospital.Badge.Neutral"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/schedule_closed"
+            android:visibility="gone" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
