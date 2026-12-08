@@ -1,7 +1,6 @@
 package com.mnu.hospital.ui.reservation;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -31,10 +30,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import okhttp3.Headers;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -123,30 +120,30 @@ public class ReservationView extends AppCompatActivity {
         showScreen(R.string.reservation_confirm_title);
         long slotId = getIntent().getLongExtra(Extras.SLOT_ID, 0L);
         setRetry(this::inputReservation);
-        request(api.checkAvailability(slotId), (availability, headers) -> {
-            if (!availability.available) {
-                showMessage(R.string.reservation_slot_unavailable);
-                retry.setVisibility(View.GONE);
-                return;
-            }
-            String doctor = headers.get("X-Slot-Doctor");
-            String department = headers.get("X-Slot-Department");
-            String start = headers.get("X-Slot-Start-At");
-            String end = headers.get("X-Slot-End-At");
-            if (doctor == null || department == null || start == null || end == null) {
+        request(api.checkAvailability(slotId), availability -> {
+            if (availability == null || availability.slotId == null || availability.slotId != slotId
+                    || availability.doctorId == null || availability.doctorName == null
+                    || availability.departmentName == null || availability.startAt == null
+                    || availability.endAt == null) {
                 showMessage(R.string.reservation_slot_details_missing);
                 return;
             }
             retry.setVisibility(View.GONE);
-            addSummary(Uri.decode(doctor), Uri.decode(department), start, end, null);
-            showAction(primary, R.string.reservation_confirm_button, () -> confirmFinal(slotId, start, end));
+            if (!availability.available) {
+                showMessage(R.string.reservation_slot_unavailable);
+                return;
+            }
+            addSummary(availability.doctorName, availability.departmentName,
+                    availability.startAt, availability.endAt, null);
+            showAction(primary, R.string.reservation_confirm_button, () -> confirmFinal(
+                    availability.slotId, availability.startAt, availability.endAt));
         }, this::showLoadError);
     }
 
     private void confirmFinal(long slotId, String startAt, String endAt) {
         confirm(R.string.reservation_confirm_question, R.string.reservation_confirm_button, () ->
-                request(api.confirmReservation(new ReservationApi.SlotRequest(slotId), startAt, endAt),
-                        (result, headers) -> {
+                request(api.confirmReservation(new ReservationApi.SlotRequest(slotId, startAt, endAt)),
+                        result -> {
                             toast(R.string.reservation_confirmed);
                             Intent intent = new Intent(getIntent());
                             intent.removeExtra(Extras.SLOT_ID);
@@ -168,7 +165,7 @@ public class ReservationView extends AppCompatActivity {
         selected = null;
         showScreen(R.string.reservation_list_title);
         setRetry(this::loadMyReservations);
-        request(api.getMyReservations(), (reservations, headers) -> {
+        request(api.getMyReservations(), reservations -> {
             retry.setVisibility(View.GONE);
             if (requestedSelection != null) {
                 for (ReservationDto reservation : reservations) {
@@ -211,7 +208,7 @@ public class ReservationView extends AppCompatActivity {
 
     private void requestChange() {
         ReservationDto reservation = selected;
-        request(api.getChangeableSlots(reservation.reservationId), (slots, headers) -> {
+        request(api.getChangeableSlots(reservation.reservationId), slots -> {
             if (slots.isEmpty()) {
                 showMessage(R.string.reservation_change_empty);
                 return;
@@ -233,8 +230,8 @@ public class ReservationView extends AppCompatActivity {
                     String question = getString(R.string.reservation_change_question, labels[index]);
                     confirm(question, R.string.reservation_change_button, () ->
                             request(api.changeReservation(reservation.reservationId,
-                                            new ReservationApi.SlotRequest(slot.slotId), slot.startAt, slot.endAt),
-                                    (updated, headers) -> {
+                                            new ReservationApi.SlotRequest(slot.slotId, slot.startAt, slot.endAt)),
+                                    updated -> {
                                         toast(R.string.reservation_changed);
                                         selectReservation(updated);
                                     }, error -> {}));
@@ -246,7 +243,7 @@ public class ReservationView extends AppCompatActivity {
     private void selectCancelTarget() {
         ReservationDto reservation = selected;
         confirm(R.string.reservation_cancel_question, R.string.reservation_cancel_button, () ->
-                request(api.cancelReservation(reservation.reservationId), (result, headers) -> {
+                request(api.cancelReservation(reservation.reservationId), result -> {
                     toast(R.string.reservation_canceled);
                     showMyReservations();
                 }, error -> {}));
@@ -354,14 +351,13 @@ public class ReservationView extends AppCompatActivity {
         retry.setEnabled(!loading);
     }
 
-    private <T> void request(Call<T> call, BiConsumer<T, Headers> success, Consumer<ErrorResponse.Error> error) {
+    private <T> void request(Call<T> call, Consumer<T> success, Consumer<ErrorResponse.Error> error) {
         if (pending != null) {
             return;
         }
         pending = call;
         setLoading(true);
         call.enqueue(new Callback<T>() {
-            private Headers headers;
             private final ApiCallback<T> common = new ApiCallback<T>(ReservationView.this) {
                 @Override
                 public void onComplete() {
@@ -371,7 +367,7 @@ public class ReservationView extends AppCompatActivity {
 
                 @Override
                 public void onSuccess(T body) {
-                    success.accept(body, headers);
+                    success.accept(body);
                 }
 
                 @Override
@@ -384,7 +380,6 @@ public class ReservationView extends AppCompatActivity {
             @Override
             public void onResponse(Call<T> finished, Response<T> response) {
                 if (pending == finished) {
-                    headers = response.headers();
                     common.onResponse(finished, response);
                 }
             }
