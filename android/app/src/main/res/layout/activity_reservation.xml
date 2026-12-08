@@ -1,21 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 이동은 ④ | ReservationView 화면 — 빈 자리 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reservationScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        style="@style/Widget.Hospital.Screen"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/title_reservation"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/placeholder_not_ready" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/reservationHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_l"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.Hospital.Headline" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/reservationProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_m"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/reservationContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/reservationMessage"
+            style="@style/Widget.Hospital.EmptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/reservationPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/reservationSecondary"
+            style="@style/Widget.Hospital.Button.Danger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/reservationBackToList"
+            style="@style/Widget.Hospital.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/reservation_back_to_list"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/reservationRetry"
+            style="@style/Widget.Hospital.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/reservation_retry"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>
