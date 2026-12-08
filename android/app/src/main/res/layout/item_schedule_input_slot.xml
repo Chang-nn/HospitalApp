@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 박세진 ⑤ | 의료진 진료 일정 목록 -->
+
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_m">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_l">
+
+        <!-- 진료 날짜 및 예약 상태 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/textScheduleSlotDate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
+
+            <TextView
+                android:id="@+id/textScheduleSlotAvailable"
+                style="@style/Widget.Hospital.Badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/schedule_input_available" />
+
+            <TextView
+                android:id="@+id/textScheduleSlotBooked"
+                style="@style/Widget.Hospital.Badge.Neutral"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/schedule_input_booked"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- 진료 시작 및 종료 시간 -->
+        <TextView
+            android:id="@+id/textScheduleSlotTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:textAppearance="@style/TextAppearance.Hospital.Subtitle" />
+
+        <!-- 예약 완료 일정 안내 -->
+        <TextView
+            android:id="@+id/textScheduleSlotProtected"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/schedule_input_booked_guide"
+            android:textAppearance="@style/TextAppearance.Hospital.Caption"
+            android:visibility="gone" />
+
+        <!-- 일정 수정 및 삭제 버튼 -->
+        <LinearLayout
+            android:id="@+id/layoutScheduleSlotActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnScheduleSlotEdit"
+                style="@style/Widget.Hospital.Button.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/schedule_input_edit" />
+
+            <Button
+                android:id="@+id/btnScheduleSlotDelete"
+                style="@style/Widget.Hospital.Button.Danger"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_s"
+                android:layout_weight="1"
+                android:text="@string/schedule_input_delete" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
