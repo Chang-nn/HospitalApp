@@ -2,4 +2,17 @@
 <!-- 담당: 최비아 ③ -->
 <resources>
     <string name="title_schedule">의료진 일정 조회</string>
+    <string name="schedule_choose_department">진료과 선택</string>
+    <string name="schedule_choose_doctor">의료진 선택</string>
+    <string name="schedule_choose_date">날짜 선택</string>
+    <string name="schedule_choose_time">시간 선택</string>
+    <string name="schedule_my_slots">내 일정 보기</string>
+    <string name="schedule_retry">다시 시도</string>
+    <string name="schedule_no_departments">등록된 진료과가 없습니다.</string>
+    <string name="schedule_no_doctors">해당 진료과에 등록된 의료진이 없습니다.</string>
+    <string name="schedule_no_times">예약 가능한 시간이 없습니다.</string>
+    <string name="schedule_no_my_slots">오늘 이후 등록된 일정이 없습니다.</string>
+    <string name="schedule_booked">예약됨</string>
+    <string name="schedule_available">예약 가능</string>
+    <string name="schedule_slot_summary">%1$s ~ %2$s · %3$s</string>
 </resources>
