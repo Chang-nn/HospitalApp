@@ -4,15 +4,20 @@ package com.mnu.hospital.ui.schedule;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.ApiCallback;
 import com.mnu.hospital.api.ApiClient;
@@ -26,7 +31,6 @@ import com.mnu.hospital.api.dto.SlotStatus;
 import com.mnu.hospital.api.dto.TimeSlotDto;
 import com.mnu.hospital.ui.reservation.ReservationView;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -39,7 +43,9 @@ public class ScheduleView extends AppCompatActivity {
     private enum Step { DEPARTMENTS, DOCTORS, DATES, TIMES, MY_SCHEDULE }
 
     private ScheduleQueryApi api;
-    private ListView list;
+    private RecyclerView list;
+    private View chipScroll;
+    private ChipGroup chips;
     private TextView heading;
     private TextView emptyMessage;
     private ProgressBar loading;
@@ -60,6 +66,9 @@ public class ScheduleView extends AppCompatActivity {
         api = ApiClient.create(ScheduleQueryApi.class);
 
         list = findViewById(R.id.schedule_list);
+        list.setLayoutManager(new LinearLayoutManager(this));
+        chipScroll = findViewById(R.id.schedule_chip_scroll);
+        chips = findViewById(R.id.schedule_chips);
         heading = findViewById(R.id.schedule_heading);
         emptyMessage = findViewById(R.id.schedule_empty);
         loading = findViewById(R.id.schedule_loading);
@@ -103,6 +112,12 @@ public class ScheduleView extends AppCompatActivity {
             day = savedInstanceState.getString("day");
             showStep();
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        getOnBackPressedDispatcher().onBackPressed();
+        return true;
     }
 
     @Override
@@ -207,7 +222,10 @@ public class ScheduleView extends AppCompatActivity {
         activeCall = call;
         heading.setText(title);
         list.setAdapter(null);
-        list.setOnItemClickListener(null);
+        list.setVisibility(View.GONE);
+        chips.removeAllViews();
+        chipScroll.scrollTo(0, 0);
+        chipScroll.setVisibility(View.GONE);
         emptyMessage.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         loading.setVisibility(View.VISIBLE);
@@ -230,13 +248,10 @@ public class ScheduleView extends AppCompatActivity {
                     emptyMessage.setVisibility(View.VISIBLE);
                     return;
                 }
-                List<String> rows = new ArrayList<>(items.size());
-                for (T item : items) {
-                    rows.add(label.apply(item));
-                }
-                list.setAdapter(new ArrayAdapter<>(ScheduleView.this, android.R.layout.simple_list_item_1, rows));
-                if (select != null) {
-                    list.setOnItemClickListener((parent, view, position, id) -> select.accept(items.get(position)));
+                if (step == Step.DATES || step == Step.TIMES) {
+                    showChips(items, label, select);
+                } else {
+                    showCards(items, label, select);
                 }
             }
         };
@@ -255,5 +270,57 @@ public class ScheduleView extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private <T> void showChips(List<T> items, Function<T, String> label, Consumer<T> select) {
+        for (T item : items) {
+            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_schedule_chip, chips, false);
+            chip.setText(label.apply(item));
+            chips.addView(chip);
+            chip.setOnClickListener(v -> select.accept(item));
+        }
+        chipScroll.setVisibility(View.VISIBLE);
+    }
+
+    private <T> void showCards(List<T> items, Function<T, String> label, Consumer<T> select) {
+        int layout = select == null ? R.layout.item_schedule_entry : R.layout.item_schedule_choice;
+        list.setAdapter(new RecyclerView.Adapter<ScheduleCard>() {
+            @NonNull
+            @Override
+            public ScheduleCard onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                MaterialCardView card = (MaterialCardView) getLayoutInflater().inflate(layout, parent, false);
+                return new ScheduleCard(card);
+            }
+
+            @Override
+            public void onBindViewHolder(@NonNull ScheduleCard holder, int position) {
+                T item = items.get(position);
+                holder.text.setText(label.apply(item));
+                if (select != null) {
+                    holder.card.setChecked(false);
+                    holder.card.setOnClickListener(v -> {
+                        holder.card.setChecked(true);
+                        select.accept(item);
+                    });
+                }
+            }
+
+            @Override
+            public int getItemCount() {
+                return items.size();
+            }
+        });
+        list.setVisibility(View.VISIBLE);
+    }
+
+    private static class ScheduleCard extends RecyclerView.ViewHolder {
+        final MaterialCardView card;
+        final TextView text;
+
+        ScheduleCard(MaterialCardView card) {
+            super(card);
+            this.card = card;
+            text = card.findViewById(R.id.schedule_item_text);
+        }
     }
 }

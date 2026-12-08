@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Hospital.Screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:orientation="vertical">
 
     <Button
         android:id="@+id/schedule_my_slots"
+        style="@style/Widget.Hospital.Button.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_m"
         android:text="@string/schedule_my_slots"
         android:visibility="gone" />
 
@@ -17,19 +20,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityHeading="true"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textAppearance="@style/TextAppearance.Hospital.Headline" />
 
     <ProgressBar
         android:id="@+id/schedule_loading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="@dimen/space_l"
         android:visibility="gone" />
 
     <Button
         android:id="@+id/schedule_retry"
+        style="@style/Widget.Hospital.Button.Outlined"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/schedule_retry"
@@ -37,16 +40,37 @@
 
     <TextView
         android:id="@+id/schedule_empty"
+        style="@style/Widget.Hospital.EmptyText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/space_m"
         android:accessibilityLiveRegion="polite"
         android:visibility="gone" />
 
-    <ListView
-        android:id="@+id/schedule_list"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="@dimen/space_m"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/schedule_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/schedule_chip_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/schedule_chips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacing="@dimen/space_s"
+                app:singleSelection="true" />
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 </LinearLayout>
