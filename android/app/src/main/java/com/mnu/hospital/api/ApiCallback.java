@@ -23,18 +23,42 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/**
+ * 모든 화면이 함께 쓰는 Retrofit 응답 처리기.
+ *
+ * <p>2xx 는 {@link #onSuccess(Object)}, 401 은 로그인 화면으로 이동, 그 밖의 오류는
+ * {@link #onError(ErrorResponse.Error)}, 연결 실패는 "서버에 연결할 수 없습니다." 를 보여 준다.
+ * 화면이 이미 닫히고 있으면 아무것도 하지 않는다.</p>
+ *
+ * @param <T> 성공 응답 본문 타입
+ */
 public abstract class ApiCallback<T> implements Callback<T> {
+    /** 결과를 보여 줄 화면 */
     protected final Activity activity;
 
+    /**
+     * @param activity 결과를 보여 줄 화면 (Toast·화면 이동에 쓴다)
+     */
     protected ApiCallback(Activity activity) {
         this.activity = activity;
     }
 
+    /**
+     * 성공(2xx) 응답을 받았을 때 불린다.
+     *
+     * @param body 응답 본문
+     */
     public abstract void onSuccess(T body);
 
+    /** 결과와 상관없이 응답(또는 연결 실패)이 오면 가장 먼저 불린다. 로딩 표시 끄기 등에 재정의한다. */
     public void onComplete() {
     }
 
+    /**
+     * 401 이 아닌 오류 응답을 받았을 때 불린다. 기본 동작은 서버 message 를 Toast 로 보여 주는 것이다.
+     *
+     * @param error 서버가 보낸 code·message (읽을 수 없으면 SERVER_ERROR)
+     */
     public void onError(ErrorResponse.Error error) {
         Toast.makeText(activity, error.message, Toast.LENGTH_SHORT).show();
     }

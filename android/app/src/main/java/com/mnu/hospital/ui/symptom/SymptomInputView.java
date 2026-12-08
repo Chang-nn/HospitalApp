@@ -35,9 +35,6 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class SymptomInputView extends AppCompatActivity {
-    static final int TEXT_MIN = 2;
-    static final int TEXT_MAX = 500;
-
     private final SymptomApi api = ApiClient.create(SymptomApi.class);
 
     private InputType inputType = InputType.TEXT;
@@ -113,12 +110,7 @@ public class SymptomInputView extends AppCompatActivity {
             toast(R.string.symptom_voice_empty);
             return;
         }
-        String spoken = texts.get(0).trim();
-        String current = etSymptom.getText().toString().trim();
-        String merged = current.isEmpty() ? spoken : current + " " + spoken;
-        if (merged.length() > TEXT_MAX) {
-            merged = merged.substring(0, TEXT_MAX);
-        }
+        String merged = SymptomValidator.appendSpoken(etSymptom.getText().toString(), texts.get(0));
         settingVoiceText = true;
         etSymptom.setText(merged);
         etSymptom.setSelection(merged.length());
@@ -126,16 +118,18 @@ public class SymptomInputView extends AppCompatActivity {
         inputType = InputType.VOICE;
     }
 
-    /** 증상 확정 → 분석 요청 */
+    /** 증상 확정 → 분석 요청 (검사 규칙: {@link SymptomValidator}) */
     private void confirmSymptom() {
-        String text = etSymptom.getText().toString().trim().replaceAll("\\s+", " ");
-        if (text.replace(" ", "").length() < TEXT_MIN) {
-            layoutSymptom.setError(getString(R.string.symptom_error_too_short));
-            return;
-        }
-        if (text.length() > TEXT_MAX) {
-            layoutSymptom.setError(getString(R.string.symptom_error_too_long));
-            return;
+        String text = SymptomValidator.normalize(etSymptom.getText().toString());
+        switch (SymptomValidator.validate(text)) {
+            case TOO_SHORT:
+                layoutSymptom.setError(getString(R.string.symptom_error_too_short));
+                return;
+            case TOO_LONG:
+                layoutSymptom.setError(getString(R.string.symptom_error_too_long));
+                return;
+            default:
+                break;
         }
         setLoading(true);
         api.analyze(new SymptomInputDto(inputType, text)).enqueue(new ApiCallback<AnalysisResultDto>(this) {

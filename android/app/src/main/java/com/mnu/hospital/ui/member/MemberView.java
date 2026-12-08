@@ -30,8 +30,6 @@ import com.mnu.hospital.api.TokenStore;
 import com.mnu.hospital.api.dto.LoginResultDto;
 import com.mnu.hospital.api.dto.SuccessResponse;
 
-import java.util.regex.Pattern;
-
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -39,10 +37,6 @@ import retrofit2.Response;
 public class MemberView extends AppCompatActivity {
     /** 메뉴(MainActivity)에서 탈퇴를 고르면 true 로 넘긴다. */
     public static final String EXTRA_WITHDRAW = "withdraw";
-
-    private static final Pattern LOGIN_ID = Pattern.compile("[A-Za-z0-9_]{4,20}");
-    private static final int PASSWORD_MIN = 8;
-    private static final int PASSWORD_MAX = 64;
 
     private final MemberApi api = ApiClient.create(MemberApi.class);
 
@@ -105,7 +99,7 @@ public class MemberView extends AppCompatActivity {
     private void requestLogin() {
         String loginId = editLoginId.getText().toString().trim();
         String password = editPassword.getText().toString();
-        if (loginId.isEmpty() || password.isEmpty()) {
+        if (!MemberValidator.isLoginFilled(loginId, password)) {
             toast(R.string.member_error_empty);
             return;
         }
@@ -124,23 +118,24 @@ public class MemberView extends AppCompatActivity {
         });
     }
 
-    /** 가입 요청 (서버와 같은 규칙으로 먼저 확인한다) */
+    /** 가입 요청 (서버와 같은 규칙으로 먼저 확인한다: {@link MemberValidator}) */
     private void requestSignUp() {
         String loginId = editLoginId.getText().toString().trim();
         String password = editPassword.getText().toString();
         String confirm = editPasswordConfirm.getText().toString();
         clearErrors();
-        if (!LOGIN_ID.matcher(loginId).matches()) {
-            layoutLoginId.setError(getString(R.string.member_error_login_id));
-            return;
-        }
-        if (password.length() < PASSWORD_MIN || password.length() > PASSWORD_MAX) {
-            layoutPassword.setError(getString(R.string.member_error_password));
-            return;
-        }
-        if (!password.equals(confirm)) {
-            layoutPasswordConfirm.setError(getString(R.string.member_error_password_confirm));
-            return;
+        switch (MemberValidator.validateSignUp(loginId, password, confirm)) {
+            case INVALID_LOGIN_ID:
+                layoutLoginId.setError(getString(R.string.member_error_login_id));
+                return;
+            case INVALID_PASSWORD:
+                layoutPassword.setError(getString(R.string.member_error_password));
+                return;
+            case PASSWORD_MISMATCH:
+                layoutPasswordConfirm.setError(getString(R.string.member_error_password_confirm));
+                return;
+            default:
+                break;
         }
         setLoading(true);
         api.signUp(new MemberApi.Credentials(loginId, password)).enqueue(new ApiCallback<SuccessResponse>(this) {
