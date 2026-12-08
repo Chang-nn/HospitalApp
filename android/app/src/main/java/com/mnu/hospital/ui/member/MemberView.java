@@ -11,12 +11,15 @@ import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.ApiCallback;
@@ -46,7 +49,11 @@ public class MemberView extends AppCompatActivity {
     private EditText editLoginId;
     private EditText editPassword;
     private EditText editPasswordConfirm;
+    private TextInputLayout layoutLoginId;
+    private TextInputLayout layoutPassword;
+    private TextInputLayout layoutPasswordConfirm;
     private TextView textTitle;
+    private TextView textSubtitle;
     private Button btnSubmit;
     private Button btnToggleMode;
     private ProgressBar progress;
@@ -68,6 +75,10 @@ public class MemberView extends AppCompatActivity {
         setTitle(R.string.title_member);
 
         textTitle = findViewById(R.id.textMemberTitle);
+        textSubtitle = findViewById(R.id.textMemberSubtitle);
+        layoutLoginId = findViewById(R.id.layoutLoginId);
+        layoutPassword = findViewById(R.id.layoutPassword);
+        layoutPasswordConfirm = findViewById(R.id.layoutPasswordConfirm);
         editLoginId = findViewById(R.id.editLoginId);
         editPassword = findViewById(R.id.editPassword);
         editPasswordConfirm = findViewById(R.id.editPasswordConfirm);
@@ -118,16 +129,17 @@ public class MemberView extends AppCompatActivity {
         String loginId = editLoginId.getText().toString().trim();
         String password = editPassword.getText().toString();
         String confirm = editPasswordConfirm.getText().toString();
+        clearErrors();
         if (!LOGIN_ID.matcher(loginId).matches()) {
-            editLoginId.setError(getString(R.string.member_error_login_id));
+            layoutLoginId.setError(getString(R.string.member_error_login_id));
             return;
         }
         if (password.length() < PASSWORD_MIN || password.length() > PASSWORD_MAX) {
-            editPassword.setError(getString(R.string.member_error_password));
+            layoutPassword.setError(getString(R.string.member_error_password));
             return;
         }
         if (!password.equals(confirm)) {
-            editPasswordConfirm.setError(getString(R.string.member_error_password_confirm));
+            layoutPasswordConfirm.setError(getString(R.string.member_error_password_confirm));
             return;
         }
         setLoading(true);
@@ -152,10 +164,14 @@ public class MemberView extends AppCompatActivity {
         EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         input.setHint(R.string.member_hint_password);
+        FrameLayout box = new FrameLayout(this);
+        int side = getResources().getDimensionPixelSize(R.dimen.space_xl);
+        box.setPadding(side, getResources().getDimensionPixelSize(R.dimen.space_s), side, 0);
+        box.addView(input);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.member_withdraw_title)
                 .setMessage(R.string.member_withdraw_message)
-                .setView(input)
+                .setView(box)
                 .setPositiveButton(R.string.member_withdraw_confirm, (d, w) -> confirmWithdrawal(input.getText().toString()))
                 .setNegativeButton(R.string.action_cancel, (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
@@ -201,13 +217,18 @@ public class MemberView extends AppCompatActivity {
     private void setSignUpMode(boolean signUp) {
         signUpMode = signUp;
         textTitle.setText(signUp ? R.string.member_title_sign_up : R.string.member_title_login);
-        editPasswordConfirm.setVisibility(signUp ? View.VISIBLE : View.GONE);
+        textSubtitle.setText(signUp ? R.string.member_subtitle_sign_up : R.string.member_subtitle_login);
+        layoutPasswordConfirm.setVisibility(signUp ? View.VISIBLE : View.GONE);
         btnSubmit.setText(signUp ? R.string.member_action_sign_up : R.string.member_action_login);
         btnToggleMode.setText(signUp ? R.string.member_toggle_to_login : R.string.member_toggle_to_sign_up);
-        editLoginId.setError(null);
-        editPassword.setError(null);
-        editPasswordConfirm.setError(null);
+        clearErrors();
         editPasswordConfirm.setText("");
+    }
+
+    private void clearErrors() {
+        layoutLoginId.setError(null);
+        layoutPassword.setError(null);
+        layoutPasswordConfirm.setError(null);
     }
 
     private void setLoading(boolean loading) {

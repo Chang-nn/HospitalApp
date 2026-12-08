@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) | 둥근 바탕 (안내 상자). 색은 android:backgroundTint 로 바꾼다 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/surface" />
+    <corners android:radius="@dimen/radius_m" />
+</shape>

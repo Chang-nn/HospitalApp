@@ -1,52 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 ① | 메뉴 화면 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 담당: 고영창 ① | 메뉴 화면 — 기능마다 카드 하나 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:background="@color/background"
+    android:fillViewport="true">
 
-    <Button
-        android:id="@+id/btnMenuSymptom"
+    <LinearLayout
+        style="@style/Widget.Hospital.Screen"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/menu_symptom" />
+        android:orientation="vertical">
 
-    <Button
-        android:id="@+id/btnMenuSchedule"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/menu_schedule" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/main_greeting"
+            android:textAppearance="@style/TextAppearance.Hospital.Headline" />
 
-    <Button
-        android:id="@+id/btnMenuReservation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/menu_reservation" />
+        <TextView
+            android:id="@+id/textMainRole"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:layout_marginBottom="@dimen/space_xl"
+            android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
 
-    <Button
-        android:id="@+id/btnMenuScheduleInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/menu_schedule_input"
-        android:visibility="gone" />
+        <!-- 증상 입력: 가장 중요한 기능이라 파란 카드 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnMenuSymptom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/primary"
+            app:strokeWidth="0dp">
 
-    <Button
-        android:id="@+id/btnMenuLogout"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/menu_logout" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_xl">
 
-    <Button
-        android:id="@+id/btnMenuWithdraw"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/menu_withdraw" />
-</LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/menu_symptom"
+                    android:textAppearance="@style/TextAppearance.Hospital.Title"
+                    android:textColor="@color/on_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/menu_symptom_desc"
+                    android:textAppearance="@style/TextAppearance.Hospital.BodySecondary"
+                    android:textColor="@color/primary_container" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <include
+            android:id="@+id/btnMenuSchedule"
+            layout="@layout/item_main_menu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m" />
+
+        <include
+            android:id="@+id/btnMenuReservation"
+            layout="@layout/item_main_menu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m" />
+
+        <include
+            android:id="@+id/btnMenuScheduleInput"
+            layout="@layout/item_main_menu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="@dimen/space_xl" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnMenuLogout"
+                style="@style/Widget.Hospital.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/menu_logout" />
+
+            <Button
+                android:id="@+id/btnMenuWithdraw"
+                style="@style/Widget.Hospital.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_s"
+                android:text="@string/menu_withdraw" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
