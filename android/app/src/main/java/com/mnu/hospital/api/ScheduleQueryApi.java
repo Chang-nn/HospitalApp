@@ -12,20 +12,53 @@ import retrofit2.http.GET;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
+/**
+ * 진료과, 의료진, 예약 가능 시간대 및 의료진 본인 일정을 조회하는 Retrofit API.
+ * 인증 토큰은 {@link ApiClient}가 요청에 추가한다.
+ */
 public interface ScheduleQueryApi {
+    /**
+     * 등록된 진료과를 조회한다.
+     *
+     * @return 진료과 목록을 반환하는 요청
+     */
     @GET("departments")
     Call<List<DepartmentDto>> getDepartments();
 
+    /**
+     * 선택한 진료과에 소속된 의료진을 조회한다.
+     *
+     * @param departmentId 진료과 ID
+     * @return 해당 진료과의 의료진 목록을 반환하는 요청
+     */
     @GET("departments/{departmentId}/doctors")
     Call<List<DoctorDto>> getDoctors(@Path("departmentId") long departmentId);
 
+    /**
+     * 해당 의료진에게 예약 가능한 시간대가 하나 이상 있는 날짜를 조회한다.
+     *
+     * @param doctorId 의료진 ID
+     * @return 오름차순으로 정렬된 ISO 날짜 문자열 목록을 반환하는 요청
+     */
     @GET("doctors/{doctorId}/available-dates")
     Call<List<String>> getAvailableDates(@Path("doctorId") long doctorId);
 
+    /**
+     * 지정한 날짜에 해당 의료진의 예약 가능한 시간대를 조회한다.
+     *
+     * @param doctorId 의료진 ID
+     * @param date 조회할 날짜 ({@code yyyy-MM-dd} 형식)
+     * @return 시작 시각 순으로 정렬된 예약 가능 시간대 목록을 반환하는 요청
+     */
     @GET("doctors/{doctorId}/available-slots")
     Call<List<TimeSlotDto>> getAvailableSlots(@Path("doctorId") long doctorId,
                                              @Query("date") String date);
 
+    /**
+     * 로그인한 의료진의 오늘 이후 일정을 예약 상태와 관계없이 조회한다.
+     *
+     * @return 본인 일정 목록을 반환하는 요청
+     */
     @GET("doctors/me/slots")
     Call<List<TimeSlotDto>> getMySlots();
 }

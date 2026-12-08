@@ -39,6 +39,11 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/**
+ * 진료과, 의료진, 날짜, 시간을 차례로 선택하는 일정 조회 화면.
+ * 추천 결과에서 {@link Extras#DEPARTMENT_ID}를 받으면 의료진 선택부터 시작한다.
+ * 로그인한 의료진은 본인 일정을 별도로 조회할 수 있다.
+ */
 public class ScheduleView extends AppCompatActivity {
     private enum Step { DEPARTMENTS, DOCTORS, DATES, TIMES, MY_SCHEDULE }
 
@@ -114,6 +119,11 @@ public class ScheduleView extends AppCompatActivity {
         }
     }
 
+    /**
+     * 상단 화살표에 시스템 뒤로 가기와 같은 단계 이동을 적용한다.
+     *
+     * @return 탐색 요청을 처리했으므로 {@code true}
+     */
     @Override
     public boolean onSupportNavigateUp() {
         getOnBackPressedDispatcher().onBackPressed();
@@ -169,6 +179,11 @@ public class ScheduleView extends AppCompatActivity {
         forwardToReservation(slot.slotId);
     }
 
+    /**
+     * 선택한 시간대의 ID를 {@link Extras#SLOT_ID}로 전달하며 예약 화면을 연다.
+     *
+     * @param slotId 사용자가 선택한 시간대 ID
+     */
     private void forwardToReservation(long slotId) {
         Intent intent = new Intent(this, ReservationView.class);
         intent.putExtra(Extras.SLOT_ID, slotId);
@@ -180,6 +195,7 @@ public class ScheduleView extends AppCompatActivity {
         showStep();
     }
 
+    /** 현재 탐색 단계에 맞춰 뒤로 가기 동작과 조회 요청을 설정한다. */
     private void showStep() {
         back.setEnabled(step != Step.DEPARTMENTS);
         mySchedule.setVisibility(step == Step.DEPARTMENTS && TokenStore.getRole() == MemberRole.DOCTOR
@@ -218,6 +234,17 @@ public class ScheduleView extends AppCompatActivity {
         load(call, title, emptyText, label, select, null);
     }
 
+    /**
+     * 현재 단계의 목록을 요청하고, 단계 이동으로 취소된 요청의 응답은 무시한다.
+     *
+     * @param call 목록을 조회하는 Retrofit 요청
+     * @param title 단계 제목 문자열 리소스
+     * @param emptyText 목록이 비었을 때 표시할 문자열 리소스
+     * @param label 각 항목을 화면에 표시할 문자열로 변환하는 함수
+     * @param select 항목 선택 시 실행할 동작, 읽기 전용 목록은 {@code null}
+     * @param status 내 일정 카드의 배지에 사용할 상태를 반환하는 함수, 배지가 없으면 {@code null}
+     * @param <T> 목록 항목의 타입
+     */
     private <T> void load(Call<List<T>> call, int title, int emptyText,
                           Function<T, String> label, Consumer<T> select, Function<T, SlotStatus> status) {
         if (activeCall != null) {
