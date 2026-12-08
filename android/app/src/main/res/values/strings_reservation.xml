@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 이동은 ④ -->
 <resources>
     <string name="title_reservation">예약</string>
+    <string name="reservation_confirm_title">예약 신청</string>
+    <string name="reservation_list_title">내 예약</string>
+    <string name="reservation_detail_title">예약 상세</string>
+    <string name="reservation_change_title">변경할 시간 선택</string>
+    <string name="reservation_confirm_button">예약 확정</string>
+    <string name="reservation_change_button">예약 변경</string>
+    <string name="reservation_cancel_button">예약 취소</string>
+    <string name="reservation_confirm_question">이 시간으로 예약할까요?</string>
+    <string name="reservation_change_question">%1$s로 변경할까요?</string>
+    <string name="reservation_cancel_question">이 예약을 취소할까요?</string>
+    <string name="reservation_confirmed">예약되었습니다.</string>
+    <string name="reservation_changed">예약을 변경했습니다.</string>
+    <string name="reservation_canceled">예약을 취소했습니다.</string>
+    <string name="reservation_list_empty">예약 내역이 없습니다.</string>
+    <string name="reservation_change_empty">변경 가능한 시간이 없습니다.</string>
+    <string name="reservation_slot_unavailable">이 시간대는 예약할 수 없습니다. 일정에서 다른 시간을 선택해 주세요.</string>
+    <string name="reservation_slot_details_missing">시간대 정보를 받지 못했습니다.</string>
+    <string name="reservation_status_confirmed">확정</string>
+    <string name="reservation_status_canceled">취소</string>
+    <string name="reservation_status_past">확정 · 지난 예약</string>
+    <string name="reservation_back_to_list">목록으로</string>
+    <string name="reservation_retry">다시 시도</string>
+    <string name="reservation_close">닫기</string>
+    <string name="reservation_time_range">%1$s ~ %2$s</string>
 </resources>
