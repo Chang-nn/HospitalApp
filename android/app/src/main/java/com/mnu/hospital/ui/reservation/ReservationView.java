@@ -8,14 +8,11 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.ApiCallback;
 import com.mnu.hospital.api.ApiClient;
@@ -26,10 +23,15 @@ import com.mnu.hospital.api.dto.ErrorResponse;
 import com.mnu.hospital.api.dto.ReservationDto;
 import com.mnu.hospital.api.dto.ReservationStatus;
 import com.mnu.hospital.api.dto.TimeSlotDto;
+import com.mnu.hospital.ui.common.ConfirmSheet;
+import com.mnu.hospital.ui.common.HospitalActivity;
+import com.mnu.hospital.ui.common.Notice;
+import com.mnu.hospital.ui.common.SelectSheet;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -38,7 +40,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /** 일정에서 슬롯을 받으면 확정 화면을, 메뉴에서 진입하면 본인 예약 목록을 보여 준다. */
-public class ReservationView extends AppCompatActivity {
+public class ReservationView extends HospitalActivity {
     private static final ZoneId HOSPITAL_ZONE = ZoneId.of("Asia/Seoul");
     private static final String SELECTED_ID = "selectedReservationId";
 
@@ -220,27 +222,23 @@ public class ReservationView extends AppCompatActivity {
         }, error -> {});
     }
 
+    /** 변경할 시간을 한 줄에 하나씩 세로 목록 시트로 보여 주고, 고르면 확인 시트를 띄운다. */
     private void showSlotChoices(ReservationDto reservation, List<TimeSlotDto> slots) {
-        CharSequence[] labels = new CharSequence[slots.size()];
-        for (int i = 0; i < slots.size(); i++) {
-            TimeSlotDto slot = slots.get(i);
-            labels[i] = formatTime(slot.startAt, slot.endAt);
+        List<String> labels = new ArrayList<>();
+        for (TimeSlotDto slot : slots) {
+            labels.add(formatTime(slot.startAt, slot.endAt));
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.reservation_change_title)
-                .setItems(labels, (dialog, index) -> {
-                    TimeSlotDto slot = slots.get(index);
-                    String question = getString(R.string.reservation_change_question, labels[index]);
-                    confirm(question, R.string.reservation_change_button, () ->
-                            request(api.changeReservation(reservation.reservationId,
-                                            new ReservationApi.SlotRequest(slot.slotId, slot.startAt, slot.endAt)),
-                                    updated -> {
-                                        toast(R.string.reservation_changed);
-                                        selectReservation(updated);
-                                    }, error -> {}));
-                })
-                .setNegativeButton(R.string.reservation_close, null)
-                .show();
+        SelectSheet.show(this, getText(R.string.reservation_change_title), labels, -1, index -> {
+            TimeSlotDto slot = slots.get(index);
+            String question = getString(R.string.reservation_change_question, labels.get(index));
+            confirm(question, R.string.reservation_change_button, () ->
+                    request(api.changeReservation(reservation.reservationId,
+                                    new ReservationApi.SlotRequest(slot.slotId, slot.startAt, slot.endAt)),
+                            updated -> {
+                                toast(R.string.reservation_changed);
+                                selectReservation(updated);
+                            }, error -> {}));
+        });
     }
 
     private void selectCancelTarget() {
@@ -327,16 +325,18 @@ public class ReservationView extends AppCompatActivity {
         confirm(getString(question), action, callback);
     }
 
+    /** 확인 시트 — 예약 취소는 되돌릴 수 없으므로 빨간 버튼으로 보인다. */
     private void confirm(String question, int action, Runnable callback) {
-        new MaterialAlertDialogBuilder(this)
-                .setMessage(question)
-                .setNegativeButton(R.string.reservation_close, null)
-                .setPositiveButton(action, (dialog, which) -> callback.run())
+        new ConfirmSheet(this)
+                .title(question)
+                .cancelText(R.string.reservation_close)
+                .confirm(action, action == R.string.reservation_cancel_button)
+                .onConfirm(input -> callback.run())
                 .show();
     }
 
     private void toast(int text) {
-        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+        Notice.show(this, text);
     }
 
     private void cancelPending() {

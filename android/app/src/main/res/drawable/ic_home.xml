@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) | 상단 바 홈 버튼 아이콘 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="@color/text_primary"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,3.2L2.5,11.2l1.3,1.5L5,11.7V20a1,1 0,0 0,1 1h4.5v-6h3v6H18a1,1 0,0 0,1 -1v-8.3l1.2,1l1.3,-1.5z" />
+</vector>

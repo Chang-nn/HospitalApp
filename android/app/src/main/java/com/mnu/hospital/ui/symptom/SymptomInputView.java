@@ -14,12 +14,10 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -30,11 +28,13 @@ import com.mnu.hospital.api.SymptomApi;
 import com.mnu.hospital.api.dto.AnalysisResultDto;
 import com.mnu.hospital.api.dto.InputType;
 import com.mnu.hospital.api.dto.SymptomInputDto;
+import com.mnu.hospital.ui.common.HospitalActivity;
+import com.mnu.hospital.ui.common.Notice;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
-public class SymptomInputView extends AppCompatActivity {
+public class SymptomInputView extends HospitalActivity {
     private final SymptomApi api = ApiClient.create(SymptomApi.class);
 
     private InputType inputType = InputType.TEXT;
@@ -153,6 +153,6 @@ public class SymptomInputView extends AppCompatActivity {
     }
 
     private void toast(int resId) {
-        Toast.makeText(this, resId, Toast.LENGTH_SHORT).show();
+        Notice.show(this, resId);
     }
 }

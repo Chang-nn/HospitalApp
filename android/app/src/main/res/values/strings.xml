@@ -7,4 +7,6 @@
     <string name="error_session_expired">로그인이 필요합니다. 다시 로그인하세요.</string>
     <string name="action_ok">확인</string>
     <string name="action_cancel">취소</string>
+    <string name="action_home">홈으로</string>
+    <string name="action_close">닫기</string>
 </resources>

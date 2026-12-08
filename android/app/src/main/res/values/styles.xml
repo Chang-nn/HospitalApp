@@ -157,6 +157,8 @@
         <item name="strokeColor">@color/card_choice_stroke</item>
         <item name="strokeWidth">1.5dp</item>
         <item name="rippleColor">@color/primary_container</item>
+        <!-- 골랐을 때 기본 청록색 덧칠 대신 위의 연한 파랑 바탕만 보이게 -->
+        <item name="cardForegroundColor">@android:color/transparent</item>
     </style>
 
     <!-- 입력칸: TextInputLayout + TextInputEditText. 자동으로 붙는다 -->

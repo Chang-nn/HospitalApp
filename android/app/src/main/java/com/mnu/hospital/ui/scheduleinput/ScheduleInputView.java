@@ -2,8 +2,6 @@
 
 package com.mnu.hospital.ui.scheduleinput;
 
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,11 +9,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -29,6 +23,10 @@ import com.mnu.hospital.api.dto.MemberRole;
 import com.mnu.hospital.api.dto.ScheduleAction;
 import com.mnu.hospital.api.dto.SlotStatus;
 import com.mnu.hospital.api.dto.TimeSlotDto;
+import com.mnu.hospital.ui.common.ConfirmSheet;
+import com.mnu.hospital.ui.common.HospitalActivity;
+import com.mnu.hospital.ui.common.Notice;
+import com.mnu.hospital.ui.common.SelectSheet;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -42,7 +40,17 @@ import java.util.List;
  * 의료진과 관리자의 접근 상태를 구분하며 ScheduleManageApi를 통해 서버와 통신한다.
  * 입력값 검사는 ScheduleValidator에 위임하고 예약 완료 일정의 변경 버튼을 제한한다.
  */
-public class ScheduleInputView extends AppCompatActivity {
+public class ScheduleInputView extends HospitalActivity {
+
+    /** 날짜 선택 목록에 보일 기간 (오늘부터 며칠) */
+    private static final int DATE_RANGE_DAYS = 60;
+    /** 시간 선택 간격 (분) */
+    private static final int TIME_STEP_MINUTES = 30;
+    /** 시작 시간으로 고를 수 있는 가장 이른·늦은 시각 */
+    private static final LocalTime FIRST_START = LocalTime.of(8, 0);
+    private static final LocalTime LAST_START = LocalTime.of(20, 0);
+    /** 한 번에 등록할 수 있는 최대 진료 시간 (ScheduleValidator 와 같다) */
+    private static final int MAX_HOURS = 4;
 
     private ScheduleManageApi api;
 
@@ -345,7 +353,7 @@ public class ScheduleInputView extends AppCompatActivity {
     // ==========================================
 
     /**
-     * 한국 시간 기준 오늘 이후 날짜를 선택할 수 있는 달력을 표시한다.
+     * 한국 시간 기준 오늘부터 60일간의 날짜를 한 줄에 하나씩 세로 목록 시트로 보여 준다.
      */
     private void showDatePicker() {
 
@@ -353,41 +361,33 @@ public class ScheduleInputView extends AppCompatActivity {
             return;
         }
 
-        LocalDate initial = selectedDate == null
-                ? LocalDate.now(ZoneId.of("Asia/Seoul"))
-                : selectedDate;
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        List<LocalDate> dates = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        int checked = -1;
 
-        DatePickerDialog dialog = new DatePickerDialog(
-                this,
-                (view, year, month, day) -> {
+        for (int i = 0; i < DATE_RANGE_DAYS; i++) {
 
-                    selectedDate = LocalDate.of(
-                            year,
-                            month + 1,
-                            day
-                    );
+            LocalDate date = today.plusDays(i);
+            dates.add(date);
+            labels.add(DateTimeText.date(date.toString()));
 
-                    updateFormText();
-                },
-                initial.getYear(),
-                initial.getMonthValue() - 1,
-                initial.getDayOfMonth()
-        );
+            if (date.equals(selectedDate)) {
+                checked = i;
+            }
+        }
 
-        dialog.getDatePicker().setMinDate(
-                LocalDate.now(ZoneId.of("Asia/Seoul"))
-                        .atStartOfDay(
-                                ZoneId.of("Asia/Seoul")
-                        )
-                        .toInstant()
-                        .toEpochMilli()
-        );
+        SelectSheet.show(this, getText(R.string.schedule_input_date), labels, checked, index -> {
 
-        dialog.show();
+            selectedDate = dates.get(index);
+            updateFormText();
+        });
     }
 
     /**
-     * 시작 또는 종료 시간을 선택하는 24시간제 대화상자를 표시한다.
+     * 시작 또는 종료 시간을 30분 간격 세로 목록 시트로 보여 준다.
+     * 시작 시간은 08:00~20:00 (오늘이면 지난 시각 제외),
+     * 종료 시간은 시작 시간 30분 뒤부터 최대 4시간 뒤까지만 보인다.
      * @param isStart true이면 시작 시간, false이면 종료 시간
      */
     private void showTimePicker(boolean isStart) {
@@ -396,38 +396,105 @@ public class ScheduleInputView extends AppCompatActivity {
             return;
         }
 
-        LocalTime initial = isStart
-                ? selectedStartTime
-                : selectedEndTime;
+        if (!isStart && selectedStartTime == null) {
 
-        if (initial == null) {
+            showMessage(
+                    R.string.schedule_input_select_start_first
+            );
 
-            initial = isStart
-                    ? LocalTime.of(9, 0)
-                    : LocalTime.of(9, 30);
+            return;
         }
 
-        TimePickerDialog dialog = new TimePickerDialog(
-                this,
-                (view, hour, minute) -> {
+        List<LocalTime> times = isStart ? startTimeChoices() : endTimeChoices(selectedStartTime);
 
-                    LocalTime chosen =
-                            LocalTime.of(hour, minute);
+        if (times.isEmpty()) {
 
-                    if (isStart) {
-                        selectedStartTime = chosen;
-                    } else {
-                        selectedEndTime = chosen;
-                    }
+            showMessage(
+                    R.string.schedule_input_no_time_today
+            );
 
-                    updateFormText();
-                },
-                initial.getHour(),
-                initial.getMinute(),
-                true
-        );
+            return;
+        }
 
-        dialog.show();
+        LocalTime current = isStart ? selectedStartTime : selectedEndTime;
+        List<String> labels = new ArrayList<>();
+        int checked = -1;
+
+        for (int i = 0; i < times.size(); i++) {
+
+            labels.add(displayTime(times.get(i)));
+
+            if (times.get(i).equals(current)) {
+                checked = i;
+            }
+        }
+
+        int title = isStart ? R.string.schedule_input_start_time : R.string.schedule_input_end_time;
+
+        SelectSheet.show(this, getText(title), labels, checked, index -> {
+
+            LocalTime chosen = times.get(index);
+
+            if (isStart) {
+
+                selectedStartTime = chosen;
+
+                // 종료 시간이 새 시작 시간과 맞지 않으면 30분 뒤로 맞춘다
+                if (selectedEndTime == null
+                        || !selectedEndTime.isAfter(chosen)
+                        || selectedEndTime.isAfter(chosen.plusHours(MAX_HOURS))) {
+                    selectedEndTime = chosen.plusMinutes(TIME_STEP_MINUTES);
+                }
+
+            } else {
+                selectedEndTime = chosen;
+            }
+
+            updateFormText();
+        });
+    }
+
+    /**
+     * 시작 시간 후보: 08:00~20:00, 30분 간격. 고른 날짜가 오늘이면 지금 이후 시각만.
+     * @return 시작 시간 후보 목록
+     */
+    private List<LocalTime> startTimeChoices() {
+
+        List<LocalTime> times = new ArrayList<>();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        boolean today = selectedDate != null && selectedDate.equals(now.toLocalDate());
+
+        for (LocalTime t = FIRST_START; !t.isAfter(LAST_START); t = t.plusMinutes(TIME_STEP_MINUTES)) {
+
+            if (!today || t.isAfter(now.toLocalTime())) {
+                times.add(t);
+            }
+        }
+
+        return times;
+    }
+
+    /**
+     * 종료 시간 후보: 시작 30분 뒤부터 4시간 뒤까지, 30분 간격 (자정을 넘기지 않는다).
+     * @param start 시작 시간
+     * @return 종료 시간 후보 목록
+     */
+    private List<LocalTime> endTimeChoices(LocalTime start) {
+
+        List<LocalTime> times = new ArrayList<>();
+
+        for (int minutes = TIME_STEP_MINUTES; minutes <= MAX_HOURS * 60; minutes += TIME_STEP_MINUTES) {
+
+            LocalTime end = start.plusMinutes(minutes);
+
+            if (!end.isAfter(start)) {
+                break;
+            }
+
+            times.add(end);
+        }
+
+        return times;
     }
 
     /**
@@ -786,7 +853,7 @@ public class ScheduleInputView extends AppCompatActivity {
     // ==========================================
 
     /**
-     * 예약 완료 상태를 확인하고 삭제 확인 대화상자를 표시한다.
+     * 예약 완료 상태를 확인하고 삭제 확인 시트를 표시한다.
      * 사용자가 확인한 경우 해당 일정 번호로 삭제 요청을 전달한다.
      * @param slot 삭제할 일정 정보
      */
@@ -805,37 +872,22 @@ public class ScheduleInputView extends AppCompatActivity {
             return;
         }
 
-        new MaterialAlertDialogBuilder(this)
+        new ConfirmSheet(this)
+                .title(R.string.schedule_input_delete_title)
+                .message(R.string.schedule_input_delete_message)
+                .confirm(R.string.schedule_input_delete, true)
+                .onConfirm(input -> {
 
-                .setTitle(
-                        R.string.schedule_input_delete_title
-                )
+                    TimeSlotDto target =
+                            new TimeSlotDto();
 
-                .setMessage(
-                        R.string.schedule_input_delete_message
-                )
+                    target.slotId = slot.slotId;
 
-                .setNegativeButton(
-                        R.string.schedule_input_cancel,
-                        null
-                )
-
-                .setPositiveButton(
-                        R.string.schedule_input_confirm,
-                        (dialog, which) -> {
-
-                            TimeSlotDto target =
-                                    new TimeSlotDto();
-
-                            target.slotId = slot.slotId;
-
-                            requestApplySchedule(
-                                    ScheduleAction.DELETE,
-                                    target
-                            );
-                        }
-                )
-
+                    requestApplySchedule(
+                            ScheduleAction.DELETE,
+                            target
+                    );
+                })
                 .show();
     }
 
@@ -981,11 +1033,7 @@ public class ScheduleInputView extends AppCompatActivity {
      */
     private void showMessage(int resourceId) {
 
-        Toast.makeText(
-                this,
-                resourceId,
-                Toast.LENGTH_SHORT
-        ).show();
+        Notice.show(this, resourceId);
     }
 
     // ==========================================

@@ -45,5 +45,27 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.Hospital.Button.Outlined</item>
         <item name="materialCardViewStyle">@style/Widget.Hospital.Card</item>
         <item name="textInputStyle">@style/Widget.Hospital.TextInputLayout</item>
+        <!-- 아래에서 올라오는 확인·선택 시트 (ui/common/ConfirmSheet, SelectSheet) -->
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Hospital.BottomSheetDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Hospital.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Hospital.BottomSheet</item>
+        <!-- 시트·시트 안 카드가 푸르스름하게 보이지 않도록 높이에 따른 색 덧칠을 끈다 -->
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+
+    <!-- 시트: 흰 바탕, 위쪽 모서리만 둥글게 -->
+    <style name="Widget.Hospital.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Hospital.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.Hospital.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
     </style>
 </resources>
