@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) | 화면 7개를 미리 등록했다. 팀원은 이 파일을 수정하지 않는다. -->
+<!-- 담당: 고영창 (공통) | 화면 7개를 미리 등록했다. 팀원은 이 파일을 수정하지 않는다.
+     상단 바의 뒤로 가기(←)는 parentActivityName 으로 자동 표시된다 (화면 코드에 따로 쓰지 않는다).
+     메뉴·증상 입력은 singleTop: ← 로 돌아올 때 새로 만들지 않고 입력하던 내용을 그대로 둔다. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -22,19 +24,38 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.member.MainActivity" android:exported="false" />
+        <activity
+            android:name=".ui.member.MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
 
         <!-- ② 고영창 -->
-        <activity android:name=".ui.symptom.SymptomInputView" android:exported="false" />
-        <activity android:name=".ui.symptom.AnalysisResultView" android:exported="false" />
+        <activity
+            android:name=".ui.symptom.SymptomInputView"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.member.MainActivity" />
+        <activity
+            android:name=".ui.symptom.AnalysisResultView"
+            android:exported="false"
+            android:parentActivityName=".ui.symptom.SymptomInputView" />
 
         <!-- ③ 최비아 -->
-        <activity android:name=".ui.schedule.ScheduleView" android:exported="false" />
+        <activity
+            android:name=".ui.schedule.ScheduleView"
+            android:exported="false"
+            android:parentActivityName=".ui.member.MainActivity" />
 
         <!-- ④ 이동은 -->
-        <activity android:name=".ui.reservation.ReservationView" android:exported="false" />
+        <activity
+            android:name=".ui.reservation.ReservationView"
+            android:exported="false"
+            android:parentActivityName=".ui.member.MainActivity" />
 
         <!-- ⑤ 박세진 -->
-        <activity android:name=".ui.scheduleinput.ScheduleInputView" android:exported="false" />
+        <activity
+            android:name=".ui.scheduleinput.ScheduleInputView"
+            android:exported="false"
+            android:parentActivityName=".ui.member.MainActivity" />
     </application>
 </manifest>

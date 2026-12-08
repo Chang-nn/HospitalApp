@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -28,10 +29,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         setTitle(R.string.title_main);
 
-        Button symptom = findViewById(R.id.btnMenuSymptom);
-        Button schedule = findViewById(R.id.btnMenuSchedule);
-        Button reservation = findViewById(R.id.btnMenuReservation);
-        Button scheduleInput = findViewById(R.id.btnMenuScheduleInput);
+        View symptom = findViewById(R.id.btnMenuSymptom);
+        View schedule = menuCard(R.id.btnMenuSchedule, R.string.menu_schedule, R.string.menu_schedule_desc);
+        View reservation = menuCard(R.id.btnMenuReservation, R.string.menu_reservation, R.string.menu_reservation_desc);
+        View scheduleInput = menuCard(R.id.btnMenuScheduleInput, R.string.menu_schedule_input, R.string.menu_schedule_input_desc);
         Button logout = findViewById(R.id.btnMenuLogout);
         Button withdraw = findViewById(R.id.btnMenuWithdraw);
 
@@ -43,12 +44,23 @@ public class MainActivity extends AppCompatActivity {
         MemberRole role = TokenStore.getRole();
         boolean staff = role == MemberRole.DOCTOR || role == MemberRole.ADMIN;
         scheduleInput.setVisibility(staff ? View.VISIBLE : View.GONE);
+        TextView roleText = findViewById(R.id.textMainRole);
+        roleText.setText(role == MemberRole.DOCTOR ? R.string.main_role_doctor
+                : role == MemberRole.ADMIN ? R.string.main_role_admin : R.string.main_role_user);
 
         logout.setOnClickListener(v -> {
             TokenStore.clear();
             openLogin();
         });
         withdraw.setOnClickListener(v -> startActivity(MemberView.withdrawIntent(this)));
+    }
+
+    /** 메뉴 카드(item_main_menu)에 제목·설명을 채운다. */
+    private View menuCard(int id, int titleRes, int descRes) {
+        View card = findViewById(id);
+        ((TextView) card.findViewById(R.id.textMenuTitle)).setText(titleRes);
+        ((TextView) card.findViewById(R.id.textMenuDesc)).setText(descRes);
+        return card;
     }
 
     private void openLogin() {

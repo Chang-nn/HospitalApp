@@ -1,10 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) -->
+<!-- 담당: 고영창 (공통) | 앱 테마 — Material 3, 밝은 화면 하나로 고정 (공통 계약 13장)
+     <Button>, MaterialCardView, TextInputLayout 은 아래 기본 스타일이 자동으로 붙는다. -->
 <resources>
-    <style name="Theme.Hospital" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+    <style name="Theme.Hospital" parent="Theme.Material3.Light">
+        <!-- 색 -->
         <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
         <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorError">@color/emergency</item>
+        <item name="colorErrorContainer">@color/emergency_container</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/divider</item>
+
+        <!-- 바탕·표면: 보라빛이 돌지 않게 모두 흰색·회색으로 -->
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_variant</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+
+        <!-- 글자 -->
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+
+        <!-- 상단 바·상태 표시줄: 흰 바탕, 그림자 없음, 검은 아이콘 -->
+        <item name="actionBarStyle">@style/Widget.Hospital.ActionBar</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+        <!-- 위젯 기본 스타일 -->
+        <item name="materialButtonStyle">@style/Widget.Hospital.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Hospital.Button.Outlined</item>
+        <item name="materialCardViewStyle">@style/Widget.Hospital.Card</item>
+        <item name="textInputStyle">@style/Widget.Hospital.TextInputLayout</item>
     </style>
 </resources>

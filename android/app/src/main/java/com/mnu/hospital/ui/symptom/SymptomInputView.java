@@ -14,13 +14,14 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.ApiCallback;
@@ -43,7 +44,7 @@ public class SymptomInputView extends AppCompatActivity {
     private EditText etSymptom;
     private Button btnVoice;
     private Button btnConfirm;
-    private TextView textCounter;
+    private TextInputLayout layoutSymptom;
     private ProgressBar progress;
     private boolean settingVoiceText;
 
@@ -59,7 +60,7 @@ public class SymptomInputView extends AppCompatActivity {
         etSymptom = findViewById(R.id.etSymptom);
         btnVoice = findViewById(R.id.btnVoice);
         btnConfirm = findViewById(R.id.btnConfirm);
-        textCounter = findViewById(R.id.textSymptomCounter);
+        layoutSymptom = findViewById(R.id.layoutSymptom);
         progress = findViewById(R.id.progressSymptom);
 
         etSymptom.addTextChangedListener(new TextWatcher() {
@@ -81,9 +82,9 @@ public class SymptomInputView extends AppCompatActivity {
         inputSymptom("");
     }
 
-    /** 글 입력 — 글자 수를 보여 준다. 입력창을 다 지우면 다시 글 입력으로 본다. */
+    /** 글 입력 — 오류 표시를 지운다 (글자 수는 입력칸 아래에 자동 표시). 입력창을 다 지우면 다시 글 입력으로 본다. */
     private void inputSymptom(String text) {
-        textCounter.setText(getString(R.string.symptom_counter, text.length(), TEXT_MAX));
+        layoutSymptom.setError(null);
         if (!settingVoiceText && text.trim().isEmpty()) {
             inputType = InputType.TEXT;
         }
@@ -129,11 +130,11 @@ public class SymptomInputView extends AppCompatActivity {
     private void confirmSymptom() {
         String text = etSymptom.getText().toString().trim().replaceAll("\\s+", " ");
         if (text.replace(" ", "").length() < TEXT_MIN) {
-            etSymptom.setError(getString(R.string.symptom_error_too_short));
+            layoutSymptom.setError(getString(R.string.symptom_error_too_short));
             return;
         }
         if (text.length() > TEXT_MAX) {
-            etSymptom.setError(getString(R.string.symptom_error_too_long));
+            layoutSymptom.setError(getString(R.string.symptom_error_too_long));
             return;
         }
         setLoading(true);

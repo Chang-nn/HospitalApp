@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) | 보조 버튼 바탕 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/divider" android:state_enabled="false" />
+    <item android:color="@color/primary_container" />
+</selector>

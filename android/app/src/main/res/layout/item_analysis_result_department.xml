@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 ② | 추천 진료과 목록 한 줄 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 담당: 고영창 ② | 추천 진료과 목록 한 줄 — 고르는 카드 (선택되면 파란 테두리) -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardDepartment"
+    style="@style/Widget.Hospital.Card.Choice"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:minHeight="56dp"
-    android:orientation="horizontal"
-    android:paddingStart="8dp"
-    android:paddingEnd="8dp">
+    android:layout_marginBottom="@dimen/space_s">
 
-    <RadioButton
-        android:id="@+id/radioDepartment"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clickable="false"
-        android:focusable="false" />
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/list_item_min_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_l"
+        android:paddingEnd="@dimen/space_l">
 
-    <TextView
-        android:id="@+id/textDepartmentName"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:textSize="18sp" />
+        <TextView
+            android:id="@+id/textDepartmentName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.Hospital.Subtitle" />
 
-    <TextView
-        android:id="@+id/textDepartmentRank"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="12sp" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/textDepartmentRank"
+            style="@style/Widget.Hospital.Badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

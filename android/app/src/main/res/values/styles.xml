@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) | 공통 스타일 — 모든 화면이 같은 모양이 되도록 이것만 쓴다 (공통 계약 13장)
+     글자: android:textAppearance="@style/TextAppearance.Hospital.Title"
+     위젯: style="@style/Widget.Hospital.Button.Tonal" -->
+<resources>
+
+    <!-- ============ 글자 ============ -->
+    <!-- 화면 맨 위 큰 제목 (예: "어디가 불편하세요?") -->
+    <style name="TextAppearance.Hospital.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 구역 제목 (예: "추천 진료과") -->
+    <style name="TextAppearance.Hospital.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 목록 한 줄의 굵은 글자 (예: 의료진 이름, 진료과 이름) -->
+    <style name="TextAppearance.Hospital.Subtitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 본문 -->
+    <style name="TextAppearance.Hospital.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 설명·보조 글 (예: 날짜, 진료과 이름 아래 설명) -->
+    <style name="TextAppearance.Hospital.BodySecondary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- 작은 안내 글 (예: 글자 수, 개인정보 안내) -->
+    <style name="TextAppearance.Hospital.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+    </style>
+
+    <!-- 버튼 글자 -->
+    <style name="TextAppearance.Hospital.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- 작은 상태 표시 글자 -->
+    <style name="TextAppearance.Hospital.Badge" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ============ 화면·목록 ============ -->
+    <!-- 화면 맨 바깥 레이아웃 (좌우 20dp, 위아래 24dp 여백) -->
+    <style name="Widget.Hospital.Screen" parent="">
+        <item name="android:paddingStart">@dimen/screen_padding</item>
+        <item name="android:paddingEnd">@dimen/screen_padding</item>
+        <item name="android:paddingTop">@dimen/space_xl</item>
+        <item name="android:paddingBottom">@dimen/space_xl</item>
+    </style>
+
+    <!-- 목록 한 줄 (item_*.xml 의 맨 바깥, 누르면 물결 효과) -->
+    <style name="Widget.Hospital.ListItem" parent="">
+        <item name="android:minHeight">@dimen/list_item_min_height</item>
+        <item name="android:paddingStart">@dimen/screen_padding</item>
+        <item name="android:paddingEnd">@dimen/screen_padding</item>
+        <item name="android:paddingTop">@dimen/space_m</item>
+        <item name="android:paddingBottom">@dimen/space_m</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- 구분선 (com.google.android.material.divider.MaterialDivider) -->
+    <style name="Widget.Hospital.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="dividerColor">@color/divider</item>
+        <item name="dividerThickness">@dimen/divider_height</item>
+    </style>
+
+    <!-- 목록이 비었을 때 가운데 안내 글 -->
+    <style name="Widget.Hospital.EmptyText" parent="">
+        <item name="android:gravity">center</item>
+        <item name="android:padding">@dimen/space_xxl</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.BodySecondary</item>
+    </style>
+
+    <!-- ============ 버튼 ============ -->
+    <!-- 주 버튼: 화면의 가장 중요한 동작 1개 (예: 로그인, 예약하기). <Button> 에 자동으로 붙는다 -->
+    <style name="Widget.Hospital.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_m</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.Button</item>
+        <item name="backgroundTint">@color/btn_primary_background</item>
+        <item name="android:textColor">@color/btn_on_filled_text</item>
+    </style>
+
+    <!-- 보조 버튼: 연한 파랑 (예: 음성으로 입력, 다른 시간 보기) -->
+    <style name="Widget.Hospital.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_m</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.Button</item>
+        <item name="backgroundTint">@color/btn_tonal_background</item>
+        <item name="android:textColor">@color/btn_tonal_text</item>
+    </style>
+
+    <!-- 테두리 버튼: 덜 중요한 동작 (예: 진료과 직접 선택, 로그아웃) -->
+    <style name="Widget.Hospital.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_m</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.Button</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="android:textColor">@color/btn_outlined_text</item>
+    </style>
+
+    <!-- 글자 버튼: 가장 약한 동작 (예: 회원가입으로 바꾸기, 다시 입력) -->
+    <style name="Widget.Hospital.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.Button</item>
+        <item name="android:textColor">@color/btn_text_text</item>
+    </style>
+
+    <!-- 위험 버튼: 되돌리기 어려운 동작 (예: 예약 취소, 탈퇴, 119) -->
+    <style name="Widget.Hospital.Button.Danger">
+        <item name="backgroundTint">@color/btn_danger_background</item>
+    </style>
+
+    <!-- ============ 카드·입력칸·칩 ============ -->
+    <!-- 카드: 흰 바탕, 연한 테두리, 그림자 없음. MaterialCardView 에 자동으로 붙는다 -->
+    <style name="Widget.Hospital.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">@dimen/radius_l</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/divider</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- 고르는 카드: setChecked(true) 면 파란 테두리·연한 파랑 바탕 (예: 추천 진료과, 의료진 고르기) -->
+    <style name="Widget.Hospital.Card.Choice">
+        <item name="android:checkable">true</item>
+        <item name="checkedIcon">@null</item>
+        <item name="cardBackgroundColor">@color/card_choice_background</item>
+        <item name="strokeColor">@color/card_choice_stroke</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="rippleColor">@color/primary_container</item>
+    </style>
+
+    <!-- 입력칸: TextInputLayout + TextInputEditText. 자동으로 붙는다 -->
+    <style name="Widget.Hospital.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/radius_m</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_m</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_m</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_m</item>
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="hintTextColor">@color/primary</item>
+        <item name="errorTextColor">@color/emergency</item>
+        <item name="boxStrokeErrorColor">@color/emergency</item>
+    </style>
+
+    <!-- 선택 칩: 날짜·시간 고르기 (ChipGroup 에 app:singleSelection="true") -->
+    <style name="Widget.Hospital.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <item name="android:checkable">true</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/chip_choice_background</item>
+        <item name="chipStrokeColor">@color/chip_choice_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">@dimen/radius_s</item>
+        <item name="chipMinHeight">44dp</item>
+        <item name="android:textColor">@color/chip_choice_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.Body</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
+    <!-- ============ 상태 표시·안내 상자 ============ -->
+    <!-- 작은 상태 표시 (예: 1순위, 예약 확정). 기본은 파랑 -->
+    <style name="Widget.Hospital.Badge" parent="">
+        <item name="android:background">@drawable/bg_badge</item>
+        <item name="android:backgroundTint">@color/primary_container</item>
+        <item name="android:textColor">@color/on_primary_container</item>
+        <item name="android:textAppearance">@style/TextAppearance.Hospital.Badge</item>
+        <item name="android:paddingStart">@dimen/space_s</item>
+        <item name="android:paddingEnd">@dimen/space_s</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+    </style>
+
+    <!-- 초록: 완료·확정 -->
+    <style name="Widget.Hospital.Badge.Success">
+        <item name="android:backgroundTint">@color/success_container</item>
+        <item name="android:textColor">@color/success</item>
+    </style>
+
+    <!-- 빨강: 취소·응급 -->
+    <style name="Widget.Hospital.Badge.Danger">
+        <item name="android:backgroundTint">@color/emergency_container</item>
+        <item name="android:textColor">@color/emergency</item>
+    </style>
+
+    <!-- 회색: 지난 일·사용 불가 -->
+    <style name="Widget.Hospital.Badge.Neutral">
+        <item name="android:backgroundTint">@color/surface_variant</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+    </style>
+
+    <!-- 안내 상자 (LinearLayout 등에). 기본은 연한 회색 -->
+    <style name="Widget.Hospital.InfoBox" parent="">
+        <item name="android:background">@drawable/bg_rounded</item>
+        <item name="android:backgroundTint">@color/surface_variant</item>
+        <item name="android:padding">@dimen/space_l</item>
+    </style>
+
+    <!-- 빨간 안내 상자: 응급·오류 -->
+    <style name="Widget.Hospital.InfoBox.Danger">
+        <item name="android:backgroundTint">@color/emergency_container</item>
+    </style>
+
+    <!-- 상단 바: 흰 바탕, 그림자 없음, 굵은 제목 -->
+    <style name="Widget.Hospital.ActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@color/surface</item>
+        <item name="elevation">0dp</item>
+        <item name="titleTextStyle">@style/TextAppearance.Hospital.ActionBarTitle</item>
+    </style>
+
+    <style name="TextAppearance.Hospital.ActionBarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+</resources>

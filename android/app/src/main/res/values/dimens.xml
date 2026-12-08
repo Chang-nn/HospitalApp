@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 담당: 고영창 (공통) | 간격·모서리·크기 (공통 계약 13장) -->
+<resources>
+    <!-- 간격 (4의 배수) -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+    <!-- 화면 좌우 여백 -->
+    <dimen name="screen_padding">20dp</dimen>
+
+    <!-- 모서리 -->
+    <dimen name="radius_s">8dp</dimen>
+    <dimen name="radius_m">12dp</dimen>
+    <dimen name="radius_l">16dp</dimen>
+
+    <!-- 크기 -->
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="list_item_min_height">64dp</dimen>
+    <dimen name="divider_height">1dp</dimen>
+</resources>
