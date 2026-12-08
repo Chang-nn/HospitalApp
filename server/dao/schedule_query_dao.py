@@ -14,6 +14,7 @@ from domain.entities import Doctor, TimeSlot
 class ScheduleQueryDao:
     @staticmethod
     def find_doctors_by_department(department_id: int) -> list[Doctor]:
+        """진료과 소속 의료진을 진료과 이름과 함께 의료진 이름순으로 조회한다."""
         with transaction() as cur:
             cur.execute(
                 "SELECT d.doctor_id, d.name, d.department_id, d.member_id, p.name AS department_name "
@@ -25,6 +26,7 @@ class ScheduleQueryDao:
 
     @staticmethod
     def find_available_dates(doctor_id: int) -> list[date]:
+        """예약 가능한 미래 시간대가 있는 날짜를 중복 없이 오름차순으로 조회한다."""
         now = datetime.now().replace(microsecond=0)
         with transaction() as cur:
             cur.execute(
@@ -36,6 +38,7 @@ class ScheduleQueryDao:
 
     @staticmethod
     def find_available_slots(doctor_id: int, day: date) -> list[TimeSlot]:
+        """지정한 날짜에 현재 시각보다 늦게 시작하는 예약 가능 시간대를 시작 시각순으로 조회한다."""
         now = datetime.now().replace(microsecond=0)
         start = datetime.combine(day, time.min)
         end = datetime.combine(day, time.max)
@@ -50,7 +53,7 @@ class ScheduleQueryDao:
 
     @staticmethod
     def find_my_slots(doctor_id: int) -> list[TimeSlot]:
-        """상태 무관, 오늘 0시 이후."""
+        """해당 의료진의 오늘 0시 이후 시간대를 예약 상태와 관계없이 시작 시각순으로 조회한다."""
         start = datetime.combine(date.today(), time.min)
         with transaction() as cur:
             cur.execute(

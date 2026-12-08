@@ -22,11 +22,13 @@ bp = Blueprint("schedule_query", __name__)
 class ScheduleQueryController:
     @staticmethod
     def get_departments() -> list[dict]:
+        """활성 회원에 대해 전체 진료과를 조회해 응답 데이터로 반환한다."""
         AuthService.current_member_id()
         return [department_dto(item) for item in CommonDao.find_all_departments()]
 
     @staticmethod
     def get_doctors(department_id: int) -> list[dict]:
+        """진료과의 존재 여부를 확인하고 소속 의료진 목록을 반환한다."""
         AuthService.current_member_id()
         if CommonDao.find_department(department_id) is None:
             raise ApiError("NOT_FOUND", "진료과를 찾을 수 없습니다.", 404)
@@ -34,6 +36,7 @@ class ScheduleQueryController:
 
     @staticmethod
     def get_available_dates(doctor_id: int) -> list[str]:
+        """의료진의 예약 가능 날짜를 ISO 날짜 문자열 목록으로 반환한다."""
         AuthService.current_member_id()
         if CommonDao.find_doctor(doctor_id) is None:
             raise ApiError("NOT_FOUND", "의료진을 찾을 수 없습니다.", 404)
@@ -41,6 +44,7 @@ class ScheduleQueryController:
 
     @staticmethod
     def get_available_slots(doctor_id: int, day: str | None) -> list[dict]:
+        """날짜 형식과 의료진의 존재 여부를 확인하고 해당 날짜의 예약 가능 시간대를 반환한다."""
         AuthService.current_member_id()
         try:
             parsed_day = date.fromisoformat(day or "")
@@ -54,6 +58,7 @@ class ScheduleQueryController:
 
     @staticmethod
     def get_my_slots() -> list[dict]:
+        """로그인한 의료진의 오늘 0시 이후 일정을 예약 상태와 관계없이 반환한다."""
         doctor_id = AuthService.current_doctor_id()
         return [time_slot_dto(item) for item in ScheduleQueryDao.find_my_slots(doctor_id)]
 
@@ -61,28 +66,33 @@ class ScheduleQueryController:
 @bp.get("/departments")
 @jwt_required()
 def _route_get_departments():
+    """진료과 목록을 JSON으로 응답한다."""
     return jsonify(ScheduleQueryController.get_departments())
 
 
 @bp.get("/departments/<int:department_id>/doctors")
 @jwt_required()
 def _route_get_doctors(department_id: int):
+    """경로의 진료과 ID에 해당하는 의료진 목록을 JSON으로 응답한다."""
     return jsonify(ScheduleQueryController.get_doctors(department_id))
 
 
 @bp.get("/doctors/<int:doctor_id>/available-dates")
 @jwt_required()
 def _route_get_available_dates(doctor_id: int):
+    """경로의 의료진 ID에 해당하는 예약 가능 날짜 목록을 JSON으로 응답한다."""
     return jsonify(ScheduleQueryController.get_available_dates(doctor_id))
 
 
 @bp.get("/doctors/<int:doctor_id>/available-slots")
 @jwt_required()
 def _route_get_available_slots(doctor_id: int):
+    """경로의 의료진 ID와 쿼리의 날짜를 전달해 예약 가능 시간대를 JSON으로 응답한다."""
     return jsonify(ScheduleQueryController.get_available_slots(doctor_id, request.args.get("date")))
 
 
 @bp.get("/doctors/me/slots")
 @jwt_required()
 def _route_get_my_slots():
+    """로그인한 의료진의 본인 일정 목록을 JSON으로 응답한다."""
     return jsonify(ScheduleQueryController.get_my_slots())
