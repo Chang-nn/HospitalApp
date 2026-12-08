@@ -11,13 +11,10 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.ApiCallback;
 import com.mnu.hospital.api.ApiClient;
@@ -29,6 +26,7 @@ import com.mnu.hospital.api.dto.DoctorDto;
 import com.mnu.hospital.api.dto.MemberRole;
 import com.mnu.hospital.api.dto.SlotStatus;
 import com.mnu.hospital.api.dto.TimeSlotDto;
+import com.mnu.hospital.ui.common.HospitalActivity;
 import com.mnu.hospital.ui.reservation.ReservationView;
 
 import java.util.List;
@@ -43,14 +41,13 @@ import retrofit2.Response;
  * 진료과, 의료진, 날짜, 시간을 차례로 선택하는 일정 조회 화면.
  * 추천 결과에서 {@link Extras#DEPARTMENT_ID}를 받으면 의료진 선택부터 시작한다.
  * 로그인한 의료진은 본인 일정을 별도로 조회할 수 있다.
+ * 진료과·의료진·날짜·시간 모두 한 줄에 하나씩 세로 카드 목록으로 보여 준다.
  */
-public class ScheduleView extends AppCompatActivity {
+public class ScheduleView extends HospitalActivity {
     private enum Step { DEPARTMENTS, DOCTORS, DATES, TIMES, MY_SCHEDULE }
 
     private ScheduleQueryApi api;
     private RecyclerView list;
-    private View chipScroll;
-    private ChipGroup chips;
     private TextView heading;
     private TextView emptyMessage;
     private ProgressBar loading;
@@ -72,8 +69,6 @@ public class ScheduleView extends AppCompatActivity {
 
         list = findViewById(R.id.schedule_list);
         list.setLayoutManager(new LinearLayoutManager(this));
-        chipScroll = findViewById(R.id.schedule_chip_scroll);
-        chips = findViewById(R.id.schedule_chips);
         heading = findViewById(R.id.schedule_heading);
         emptyMessage = findViewById(R.id.schedule_empty);
         loading = findViewById(R.id.schedule_loading);
@@ -215,13 +210,19 @@ public class ScheduleView extends AppCompatActivity {
                 break;
             case TIMES:
                 load(api.getAvailableSlots(doctorId, day), R.string.schedule_choose_time, R.string.schedule_no_times,
-                        item -> DateTimeText.dateTime(item.startAt), this::selectTime);
+                        this::formatTime, this::selectTime);
                 break;
             case MY_SCHEDULE:
                 load(api.getMySlots(), R.string.schedule_my_slots, R.string.schedule_no_my_slots,
                         this::formatMySlot, null, slot -> slot.status);
                 break;
         }
+    }
+
+    /** 시간 선택 카드 문구 — 날짜는 이미 골랐으므로 "09:00 ~ 09:30" 처럼 시간만 보인다. */
+    private String formatTime(TimeSlotDto slot) {
+        return getString(R.string.schedule_slot_summary,
+                DateTimeText.time(slot.startAt), DateTimeText.time(slot.endAt));
     }
 
     private String formatMySlot(TimeSlotDto slot) {
@@ -254,9 +255,6 @@ public class ScheduleView extends AppCompatActivity {
         heading.setText(title);
         list.setAdapter(null);
         list.setVisibility(View.GONE);
-        chips.removeAllViews();
-        chipScroll.scrollTo(0, 0);
-        chipScroll.setVisibility(View.GONE);
         emptyMessage.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         loading.setVisibility(View.VISIBLE);
@@ -279,11 +277,7 @@ public class ScheduleView extends AppCompatActivity {
                     emptyMessage.setVisibility(View.VISIBLE);
                     return;
                 }
-                if (step == Step.DATES || step == Step.TIMES) {
-                    showChips(items, label, select);
-                } else {
-                    showCards(items, label, select, status);
-                }
+                showCards(items, label, select, status);
             }
         };
         call.enqueue(new Callback<List<T>>() {
@@ -301,16 +295,6 @@ public class ScheduleView extends AppCompatActivity {
                 }
             }
         });
-    }
-
-    private <T> void showChips(List<T> items, Function<T, String> label, Consumer<T> select) {
-        for (T item : items) {
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_schedule_chip, chips, false);
-            chip.setText(label.apply(item));
-            chips.addView(chip);
-            chip.setOnClickListener(v -> select.accept(item));
-        }
-        chipScroll.setVisibility(View.VISIBLE);
     }
 
     private <T> void showCards(List<T> items, Function<T, String> label, Consumer<T> select,

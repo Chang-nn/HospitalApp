@@ -1,23 +1,18 @@
 // 담당: 고영창 ① | 회원 화면 — 로그인·가입·탈퇴 (클래스 다이어그램 MemberView)
+// - 시작 화면(StartView)의 [로그인]/[회원가입] 으로 들어온다 (EXTRA_SIGN_UP)
 // - 로그인 성공: TokenStore.save() → MainActivity
 // - 가입 성공: 로그인 모드로 돌아가 아이디를 채워 둔다
-// - 탈퇴: 메뉴에서 EXTRA_WITHDRAW 로 들어오면 비밀번호 확인창 → 탈퇴 → 로그인 화면
+// - 탈퇴: 메뉴에서 EXTRA_WITHDRAW 로 들어오면 비밀번호 확인 시트 → 탈퇴 → 시작 화면
 package com.mnu.hospital.ui.member;
 
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -29,14 +24,19 @@ import com.mnu.hospital.api.MemberApi;
 import com.mnu.hospital.api.TokenStore;
 import com.mnu.hospital.api.dto.LoginResultDto;
 import com.mnu.hospital.api.dto.SuccessResponse;
+import com.mnu.hospital.ui.common.ConfirmSheet;
+import com.mnu.hospital.ui.common.HospitalActivity;
+import com.mnu.hospital.ui.common.Notice;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class MemberView extends AppCompatActivity {
+public class MemberView extends HospitalActivity {
     /** 메뉴(MainActivity)에서 탈퇴를 고르면 true 로 넘긴다. */
     public static final String EXTRA_WITHDRAW = "withdraw";
+    /** 시작 화면에서 [회원가입] 을 고르면 true 로 넘긴다. */
+    public static final String EXTRA_SIGN_UP = "signUp";
 
     private final MemberApi api = ApiClient.create(MemberApi.class);
 
@@ -53,6 +53,23 @@ public class MemberView extends AppCompatActivity {
     private ProgressBar progress;
     private boolean signUpMode;
 
+    /**
+     * 시작 화면에서 로그인·가입 화면을 연다.
+     *
+     * @param context 지금 화면
+     * @param signUp  true 면 가입 모드로 연다
+     * @return MemberView Intent
+     */
+    public static Intent loginIntent(Context context, boolean signUp) {
+        return new Intent(context, MemberView.class).putExtra(EXTRA_SIGN_UP, signUp);
+    }
+
+    /**
+     * 메뉴에서 탈퇴 확인 시트를 연다.
+     *
+     * @param context 지금 화면
+     * @return 탈퇴 모드 Intent
+     */
     public static Intent withdrawIntent(Context context) {
         return new Intent(context, MemberView.class).putExtra(EXTRA_WITHDRAW, true);
     }
@@ -65,8 +82,22 @@ public class MemberView extends AppCompatActivity {
             openMenu();
             return;
         }
+        if (withdraw) {
+            // 탈퇴는 로그인 입력칸 없이 빈 바탕 위에 확인 시트만 띄운다
+            View blank = new View(this);
+            blank.setBackgroundResource(R.color.background);
+            setContentView(blank);
+            setTitle(R.string.member_withdraw_title);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+            }
+            selectWithdrawal();
+            return;
+        }
         setContentView(R.layout.activity_member);
-        setTitle(R.string.title_member);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         textTitle = findViewById(R.id.textMemberTitle);
         textSubtitle = findViewById(R.id.textMemberSubtitle);
@@ -88,11 +119,7 @@ public class MemberView extends AppCompatActivity {
             }
         });
         btnToggleMode.setOnClickListener(v -> setSignUpMode(!signUpMode));
-        setSignUpMode(false);
-
-        if (withdraw) {
-            selectWithdrawal();
-        }
+        setSignUpMode(getIntent().getBooleanExtra(EXTRA_SIGN_UP, false));
     }
 
     /** 로그인 요청 */
@@ -154,32 +181,20 @@ public class MemberView extends AppCompatActivity {
         });
     }
 
-    /** 탈퇴 선택 — 비밀번호 확인창 */
+    /** 탈퇴 선택 — 비밀번호 확인 시트 (빈칸이면 시트가 닫히지 않는다). 취소하면 메뉴로 돌아간다. */
     private void selectWithdrawal() {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setHint(R.string.member_hint_password);
-        FrameLayout box = new FrameLayout(this);
-        int side = getResources().getDimensionPixelSize(R.dimen.space_xl);
-        box.setPadding(side, getResources().getDimensionPixelSize(R.dimen.space_s), side, 0);
-        box.addView(input);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.member_withdraw_title)
-                .setMessage(R.string.member_withdraw_message)
-                .setView(box)
-                .setPositiveButton(R.string.member_withdraw_confirm, (d, w) -> confirmWithdrawal(input.getText().toString()))
-                .setNegativeButton(R.string.action_cancel, (d, w) -> finish())
-                .setOnCancelListener(d -> finish())
+        new ConfirmSheet(this)
+                .title(R.string.member_withdraw_title)
+                .message(R.string.member_withdraw_message)
+                .password(R.string.member_hint_password, R.string.member_error_password_empty)
+                .confirm(R.string.member_withdraw_confirm, true)
+                .onConfirm(this::confirmWithdrawal)
+                .onCancel(this::finish)
                 .show();
     }
 
     /** 탈퇴 확정. 비밀번호가 틀리면 서버가 401 을 주므로 공통 ApiCallback(401 → 로그아웃) 대신 직접 처리한다. */
     private void confirmWithdrawal(String password) {
-        if (password.isEmpty()) {
-            toast(R.string.member_error_empty);
-            selectWithdrawal();
-            return;
-        }
         api.withdraw(new MemberApi.WithdrawRequest(password)).enqueue(new Callback<SuccessResponse>() {
             @Override
             public void onResponse(Call<SuccessResponse> call, Response<SuccessResponse> response) {
@@ -188,12 +203,10 @@ public class MemberView extends AppCompatActivity {
                 }
                 if (response.isSuccessful()) {
                     TokenStore.clear();
-                    toast(R.string.member_withdraw_done);
-                    Intent intent = new Intent(MemberView.this, MemberView.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
+                    Notice.carry(getText(R.string.member_withdraw_done));
+                    startActivity(StartView.restartIntent(MemberView.this));
                 } else {
-                    Toast.makeText(MemberView.this, ApiErrorParser.parse(response).message, Toast.LENGTH_SHORT).show();
+                    Notice.show(MemberView.this, ApiErrorParser.parse(response).message);
                     selectWithdrawal();
                 }
             }
@@ -201,7 +214,7 @@ public class MemberView extends AppCompatActivity {
             @Override
             public void onFailure(Call<SuccessResponse> call, Throwable t) {
                 if (!isFinishing()) {
-                    toast(R.string.error_network);
+                    Notice.show(MemberView.this, R.string.error_network);
                     finish();
                 }
             }
@@ -211,6 +224,7 @@ public class MemberView extends AppCompatActivity {
     // ---- 화면 도우미 ----
     private void setSignUpMode(boolean signUp) {
         signUpMode = signUp;
+        setTitle(signUp ? R.string.member_title_sign_up : R.string.member_title_login);
         textTitle.setText(signUp ? R.string.member_title_sign_up : R.string.member_title_login);
         textSubtitle.setText(signUp ? R.string.member_subtitle_sign_up : R.string.member_subtitle_login);
         layoutPasswordConfirm.setVisibility(signUp ? View.VISIBLE : View.GONE);
@@ -232,12 +246,15 @@ public class MemberView extends AppCompatActivity {
         btnToggleMode.setEnabled(!loading);
     }
 
+    /** 시작·로그인 화면을 모두 닫고 메뉴를 연다 (뒤로 가기로 로그인 화면에 돌아오지 않게). */
     private void openMenu() {
-        startActivity(new Intent(this, MainActivity.class));
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 
     private void toast(int resId) {
-        Toast.makeText(this, resId, Toast.LENGTH_SHORT).show();
+        Notice.show(this, resId);
     }
 }

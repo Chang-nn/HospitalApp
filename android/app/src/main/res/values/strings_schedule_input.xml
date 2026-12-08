@@ -21,6 +21,8 @@
     <string name="schedule_input_start_time">시작 시간</string>
     <string name="schedule_input_end_time">종료 시간</string>
     <string name="schedule_input_select_time">시간 선택</string>
+    <string name="schedule_input_select_start_first">먼저 시작 시간을 선택해 주세요.</string>
+    <string name="schedule_input_no_time_today">오늘은 더 선택할 수 있는 시간이 없습니다. 다른 날짜를 선택해 주세요.</string>
 
     <string name="schedule_input_guide">진료 일정은 같은 날짜에 최대 4시간까지 등록할 수 있습니다.</string>
 

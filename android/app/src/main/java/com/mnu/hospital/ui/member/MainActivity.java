@@ -8,27 +8,26 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.TokenStore;
 import com.mnu.hospital.api.dto.MemberRole;
+import com.mnu.hospital.ui.common.HospitalActivity;
 import com.mnu.hospital.ui.reservation.ReservationView;
 import com.mnu.hospital.ui.schedule.ScheduleView;
 import com.mnu.hospital.ui.scheduleinput.ScheduleInputView;
 import com.mnu.hospital.ui.symptom.SymptomInputView;
 
 /**
- * 로그인 후 첫 화면(메뉴). 로그인하지 않았으면 바로 로그인 화면으로 보낸다.
+ * 로그인 후 첫 화면(메뉴, 홈). 로그인하지 않았으면 바로 시작 화면으로 보낸다.
  * 일정 입력 메뉴는 의료진·관리자에게만 보인다.
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends HospitalActivity {
     /** 메뉴 카드와 역할 표시를 준비한다. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (!TokenStore.isLoggedIn()) {
-            openLogin();
+            openStart();
             return;
         }
         setContentView(R.layout.activity_main);
@@ -55,7 +54,7 @@ public class MainActivity extends AppCompatActivity {
 
         logout.setOnClickListener(v -> {
             TokenStore.clear();
-            openLogin();
+            openStart();
         });
         withdraw.setOnClickListener(v -> startActivity(MemberView.withdrawIntent(this)));
     }
@@ -68,11 +67,15 @@ public class MainActivity extends AppCompatActivity {
         return card;
     }
 
-    /** 뒤로 가기로 메뉴에 돌아오지 않도록 기존 화면을 모두 닫고 로그인 화면을 연다. */
-    private void openLogin() {
-        Intent intent = new Intent(this, MemberView.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+    /** 메뉴 화면이 홈이므로 홈 버튼을 두지 않는다. */
+    @Override
+    protected boolean showHomeButton() {
+        return false;
+    }
+
+    /** 뒤로 가기로 메뉴에 돌아오지 않도록 기존 화면을 모두 닫고 시작 화면을 연다. */
+    private void openStart() {
+        startActivity(StartView.restartIntent(this));
         finish();
     }
 }

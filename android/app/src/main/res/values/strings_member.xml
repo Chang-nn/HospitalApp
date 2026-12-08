@@ -2,6 +2,11 @@
 <!-- 담당: 고영창 ① -->
 <resources>
     <string name="title_member">로그인</string>
+    <string name="start_headline">AI 병원 진료 예약</string>
+    <string name="start_intro">증상을 말하면 알맞은 진료과를 추천하고\n원하는 의료진·시간으로 바로 예약해요.</string>
+    <string name="start_feature_symptom">🩺  증상으로 진료과 추천</string>
+    <string name="start_feature_schedule">📅  진료과·의료진별 예약 가능 시간</string>
+    <string name="start_feature_reservation">✅  예약 확인·변경·취소</string>
     <string name="title_main">메뉴</string>
     <string name="menu_symptom">증상 입력</string>
     <string name="menu_schedule">일정 조회</string>
@@ -27,6 +32,7 @@
     <string name="member_withdraw_title">회원 탈퇴</string>
     <string name="member_withdraw_message">탈퇴하면 확정된 예약이 모두 취소되고 다시 로그인할 수 없습니다. 비밀번호를 입력하세요.</string>
     <string name="member_withdraw_confirm">탈퇴</string>
+    <string name="member_error_password_empty">비밀번호를 입력하세요.</string>
     <string name="member_withdraw_done">탈퇴되었습니다.</string>
     <string name="member_subtitle_login">진료 예약을 시작하려면 로그인하세요.</string>
     <string name="member_subtitle_sign_up">아이디와 비밀번호만 있으면 가입할 수 있어요.</string>

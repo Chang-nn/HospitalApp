@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 담당: 최비아 ③ | 의료진 일정 조회 화면 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Widget.Hospital.Screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -48,30 +47,12 @@
         android:accessibilityLiveRegion="polite"
         android:visibility="gone" />
 
-    <FrameLayout
+    <!-- 진료과·의료진·날짜·시간 모두 한 줄에 하나씩 세로 카드 목록 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/schedule_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/space_m"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/schedule_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone" />
-
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/schedule_chip_scroll"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/schedule_chips"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:chipSpacing="@dimen/space_s"
-                app:singleSelection="true" />
-        </androidx.core.widget.NestedScrollView>
-    </FrameLayout>
+        android:layout_weight="1"
+        android:visibility="gone" />
 </LinearLayout>

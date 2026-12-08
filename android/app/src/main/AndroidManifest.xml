@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) | 화면 7개를 미리 등록했다. 팀원은 이 파일을 수정하지 않는다.
+<!-- 담당: 고영창 (공통) | 화면 8개(시작 화면 포함)를 등록했다. 팀원은 이 파일을 수정하지 않는다.
      상단 바의 뒤로 가기(←)는 parentActivityName 으로 자동 표시된다 (화면 코드에 따로 쓰지 않는다).
+     상단 바 오른쪽 홈 버튼은 ui/common/HospitalActivity 가 모든 화면에 붙인다.
      메뉴·증상 입력은 singleTop: ← 로 돌아올 때 새로 만들지 않고 입력하던 내용을 그대로 둔다. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -15,15 +16,19 @@
         android:theme="@style/Theme.Hospital"
         android:usesCleartextTraffic="true">
 
-        <!-- ① 고영창 -->
+        <!-- ① 고영창 — 시작 화면이 앱 첫 화면 -->
         <activity
-            android:name=".ui.member.MemberView"
+            android:name=".ui.member.StartView"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.member.MemberView"
+            android:exported="false"
+            android:parentActivityName=".ui.member.StartView" />
         <activity
             android:name=".ui.member.MainActivity"
             android:exported="false"

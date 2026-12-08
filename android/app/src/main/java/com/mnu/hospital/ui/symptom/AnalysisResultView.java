@@ -16,7 +16,6 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -27,12 +26,13 @@ import com.mnu.hospital.api.Extras;
 import com.mnu.hospital.api.dto.AnalysisResultDto;
 import com.mnu.hospital.api.dto.AnalysisStatus;
 import com.mnu.hospital.api.dto.DepartmentDto;
+import com.mnu.hospital.ui.common.HospitalActivity;
 import com.mnu.hospital.ui.schedule.ScheduleView;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AnalysisResultView extends AppCompatActivity {
+public class AnalysisResultView extends HospitalActivity {
     /** SymptomInputView → 이 화면: 분석 결과(JSON). 증상 문장은 넘기지 않는다. */
     private static final String EXTRA_RESULT = "analysisResult";
     private static final String STATE_SELECTED = "selectedDepartmentId";
