@@ -3,4 +3,28 @@
 <resources>
     <string name="title_symptom_input">증상 입력</string>
     <string name="title_analysis_result">추천 진료과</string>
+
+    <!-- 증상 입력 -->
+    <string name="symptom_guide">어디가 어떻게 불편한지 글이나 음성으로 알려 주세요.\n예: 이틀 전부터 목이 아프고 기침이 나요.</string>
+    <string name="symptom_hint">증상을 입력하세요 (2~500자)</string>
+    <string name="symptom_counter">%1$d / %2$d</string>
+    <string name="symptom_action_voice">음성으로 입력</string>
+    <string name="symptom_action_analyze">진료과 추천받기</string>
+    <string name="symptom_voice_prompt">증상을 말씀해 주세요</string>
+    <string name="symptom_voice_unavailable">이 기기에서는 음성 입력을 사용할 수 없습니다.</string>
+    <string name="symptom_voice_empty">음성을 알아듣지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="symptom_error_too_short">증상을 2자 이상 입력해 주세요.</string>
+    <string name="symptom_error_too_long">증상은 500자 이하로 입력해 주세요.</string>
+    <string name="symptom_privacy_note">입력한 증상은 분석에만 쓰고 저장하지 않습니다.</string>
+
+    <!-- 추천 결과 -->
+    <string name="analysis_emergency_title">응급 증상이 의심됩니다</string>
+    <string name="analysis_action_call_119">119 전화 걸기</string>
+    <string name="analysis_departments_label">추천 진료과 (눌러서 선택)</string>
+    <string name="analysis_rank">%1$d순위</string>
+    <string name="analysis_action_open_schedule">이 진료과 일정 보기</string>
+    <string name="analysis_action_choose_myself">진료과 직접 선택</string>
+    <string name="analysis_action_retry">증상 다시 입력</string>
+    <string name="analysis_failed">증상을 분석하지 못했습니다. 진료과를 직접 선택해 주세요.</string>
+    <string name="analysis_timeout">분석 시간이 초과되었습니다. 진료과를 직접 선택해 주세요.</string>
 </resources>

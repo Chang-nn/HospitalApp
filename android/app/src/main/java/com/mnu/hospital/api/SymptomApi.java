@@ -1,7 +1,15 @@
-// 담당: 고영창 ② | 증상 분석 API — POST symptoms/analyze
-// 공통 계약 9장의 경로·JSON 그대로 Retrofit 메서드를 선언한다. 경로 앞에 "/"를 붙이지 않는다 (예: @GET("departments")).
+// 담당: 고영창 ② | 증상 분석 API (공통 계약 9장 ②)
+// 분석 실패·시간 초과도 200 으로 오고 status(FAILED·TIMEOUT)로 구분한다.
 package com.mnu.hospital.api;
 
+import com.mnu.hospital.api.dto.AnalysisResultDto;
+import com.mnu.hospital.api.dto.SymptomInputDto;
+
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.POST;
+
 public interface SymptomApi {
-    // TODO
+    @POST("symptoms/analyze")
+    Call<AnalysisResultDto> analyze(@Body SymptomInputDto body);
 }

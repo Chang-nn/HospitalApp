@@ -1,21 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 ② | AnalysisResultView 화면 — 빈 자리 -->
+<!-- 담당: 고영창 ② | AnalysisResultView 화면 — 추천 진료과 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="24dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- 응급 표현이 있을 때만 보인다 -->
+    <LinearLayout
+        android:id="@+id/layoutEmergency"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/title_analysis_result"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:layout_marginBottom="16dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/analysis_emergency_title"
+            android:textColor="@color/emergency"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnCall119"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/emergency"
+            android:text="@string/analysis_action_call_119" />
+    </LinearLayout>
 
     <TextView
+        android:id="@+id/tvReason"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/textDepartmentsLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/placeholder_not_ready" />
+        android:layout_marginTop="16dp"
+        android:text="@string/analysis_departments_label"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDepartments"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1" />
+
+    <!-- 실패·시간 초과일 때 목록 대신 빈 공간 -->
+    <View
+        android:id="@+id/spaceNoResult"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnOpenSchedule"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/analysis_action_open_schedule" />
+
+    <Button
+        android:id="@+id/btnChooseMyself"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/analysis_action_choose_myself" />
+
+    <Button
+        android:id="@+id/btnRetry"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/analysis_action_retry" />
 </LinearLayout>
