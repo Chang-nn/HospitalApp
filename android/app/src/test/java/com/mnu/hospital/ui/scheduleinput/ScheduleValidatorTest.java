@@ -1,3 +1,4 @@
+// 담당: 박세진 ⑤ | 의료진 일정 입력 JUnit 단위 테스트
 package com.mnu.hospital.ui.scheduleinput;
 
 import org.junit.Test;

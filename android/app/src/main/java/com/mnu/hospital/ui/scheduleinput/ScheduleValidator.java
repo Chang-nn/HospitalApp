@@ -1,3 +1,4 @@
+// 담당: 박세진 ⑤ | 의료진 일정 입력 유효성 검증
 package com.mnu.hospital.ui.scheduleinput;
 
 import java.time.Duration;
