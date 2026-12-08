@@ -3,6 +3,7 @@ from dto.common import iso
 
 
 def reservation_dto(row: dict) -> dict:
+    """결합 조회 행에서 계약에 정한 공개 필드와 ISO 날짜시간을 반환한다."""
     return {
         "reservationId": row["reservation_id"],
         "slotId": row["slot_id"],

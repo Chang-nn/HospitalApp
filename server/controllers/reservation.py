@@ -1,5 +1,6 @@
 """담당: 이동은 ④ | 예약 관리 API (공통 계약 9장 ④)."""
 from datetime import datetime, timedelta, timezone
+
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
@@ -23,6 +24,7 @@ def _slot_id(value) -> int:
 
 
 def _expected_times(start_at, end_at) -> tuple[str, str] | None:
+    """시각 쌍을 검증한다. 두 키 생략은 허용하고 명시적인 null은 형식 오류로 처리한다."""
     if start_at is _MISSING and end_at is _MISSING:
         return None
     if start_at is _MISSING or end_at is _MISSING:
@@ -60,8 +62,11 @@ def _can_change(reservation: dict) -> bool:
 
 
 class ReservationController:
+    """JWT 회원과 요청 값을 확인하고 조회 결과를 계약 v2.2의 JSON으로 변환한다."""
+
     @staticmethod
     def check_availability(slot_id: int) -> dict:
+        """예약 가능 여부와 화면에 표시할 의료진·시각 정보를 반환한다."""
         AuthService.current_member_id()
         slot = _find_slot(slot_id)
         return {
@@ -76,6 +81,7 @@ class ReservationController:
 
     @staticmethod
     def confirm_reservation(slot_id, start_at=_MISSING, end_at=_MISSING) -> dict:
+        """현재 회원의 예약을 만들고 사용자가 확인한 시각을 DAO로 전달한다."""
         member_id = AuthService.current_member_id()
         slot_id = _slot_id(slot_id)
         _find_slot(slot_id)
@@ -85,11 +91,13 @@ class ReservationController:
 
     @staticmethod
     def get_my_reservations() -> list[dict]:
+        """취소 이력을 포함한 본인 예약을 시작 시각 내림차순으로 반환한다."""
         member_id = AuthService.current_member_id()
         return [reservation_dto(row) for row in ReservationDao.find_by_member(member_id)]
 
     @staticmethod
     def get_changeable_slots(reservation_id: int) -> list[dict]:
+        """본인의 유효한 예약에서 같은 의료진의 다른 가용 시간대를 조회한다."""
         reservation = _own_reservation(reservation_id)
         if not _can_change(reservation):
             return []
@@ -99,12 +107,14 @@ class ReservationController:
     def change_reservation(
         reservation_id: int, new_slot_id, start_at=_MISSING, end_at=_MISSING,
     ) -> dict:
+        """예약 소유권을 확인한 뒤 대상 시간대로 변경하고 갱신된 예약을 반환한다."""
         reservation = _own_reservation(reservation_id)
         expected_times = _expected_times(start_at, end_at)
         return reservation_dto(ReservationDao.update_slot(reservation, _slot_id(new_slot_id), expected_times))
 
     @staticmethod
     def cancel_reservation(reservation_id: int) -> None:
+        """본인 예약을 취소하고 해당 시간대를 다시 예약 가능하게 한다."""
         ReservationDao.mark_canceled(_own_reservation(reservation_id))
 
 

@@ -76,8 +76,11 @@ def _set_slot_status(cur, slot_id: int, status: str) -> None:
 
 
 class ReservationDao:
+    """예약과 시간대 상태를 일관되게 유지하는 MySQL 조회·변경을 담당한다."""
+
     @staticmethod
     def is_slot_available(slot_id: int) -> bool:
+        """현재 예약 가능 여부를 조회한다. 최종 확정은 행 잠금 후 다시 검사한다."""
         with transaction() as cur:
             cur.execute(
                 "SELECT slot_id, doctor_id, start_at, end_at, status FROM time_slot WHERE slot_id = %s",
@@ -88,6 +91,7 @@ class ReservationDao:
 
     @staticmethod
     def save(reservation: Reservation, expected_times: tuple[str, str] | None = None) -> int:
+        """시간대를 잠근 뒤 시각과 상태를 확인하고 예약 생성과 BOOKED 전환을 함께 커밋한다."""
         with transaction() as cur:
             _lock_member(cur, reservation.member_id)
             slot = _lock_slot(cur, reservation.slot_id)
@@ -113,12 +117,14 @@ class ReservationDao:
 
     @staticmethod
     def find_by_id(reservation_id: int) -> dict | None:
+        """예약 ID로 의료진·진료과와 시간대가 결합된 예약 한 건을 조회한다."""
         with transaction() as cur:
             cur.execute(_RESERVATION_SELECT + "WHERE r.reservation_id = %s", (reservation_id,))
             return cur.fetchone()
 
     @staticmethod
     def find_by_member(member_id: int) -> list[dict]:
+        """회원의 확정·취소 예약을 시작 시각 내림차순으로 조회한다."""
         with transaction() as cur:
             cur.execute(
                 _RESERVATION_SELECT + "WHERE r.member_id = %s ORDER BY s.start_at DESC, r.reservation_id DESC",
@@ -128,6 +134,7 @@ class ReservationDao:
 
     @staticmethod
     def find_changeable_slots(reservation: dict) -> list[TimeSlot]:
+        """같은 의료진의 미래 가용 시간대 중 현재 시간대를 제외해 조회한다."""
         with transaction() as cur:
             cur.execute(
                 "SELECT slot_id, doctor_id, start_at, end_at, status FROM time_slot "
@@ -141,6 +148,7 @@ class ReservationDao:
     def update_slot(
         reservation: dict, new_slot_id: int, expected_times: tuple[str, str] | None = None,
     ) -> dict:
+        """두 시간대를 ID 오름차순으로 잠그고 예약과 두 시간대 상태를 함께 변경한다."""
         with transaction() as cur:
             current = _lock_reservation(cur, reservation)
             slots = {slot_id: _lock_slot(cur, slot_id) for slot_id in sorted({current.slot_id, new_slot_id})}
@@ -170,6 +178,7 @@ class ReservationDao:
 
     @staticmethod
     def mark_canceled(reservation: dict) -> None:
+        """예약 취소 상태·시각과 시간대의 AVAILABLE 전환을 함께 기록한다."""
         with transaction() as cur:
             current = _lock_reservation(cur, reservation)
             slot = _lock_slot(cur, current.slot_id)
