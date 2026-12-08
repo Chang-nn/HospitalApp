@@ -1,6 +1,7 @@
 // 담당: 고영창 ② | 추천 결과 화면 (클래스 다이어그램 AnalysisResultView)
 // - SUCCESS: 추천 진료과(1~3개)와 이유. 진료과를 골라 ScheduleView 로 Extras.DEPARTMENT_ID(long) 전달
 // - FAILED·TIMEOUT: 안내 문장 + "진료과 직접 선택"(Extras 없이 ScheduleView)
+// - 모양은 공통 스타일(styles.xml): 추천 진료과는 고르는 카드(Widget.Hospital.Card.Choice)
 // - emergency: 맨 위에 응급 안내와 119 전화 버튼 (전화 앱에 번호만 채운다)
 package com.mnu.hospital.ui.symptom;
 
@@ -12,7 +13,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.RadioButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.card.MaterialCardView;
 import com.google.gson.Gson;
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.Extras;
@@ -39,6 +40,7 @@ public class AnalysisResultView extends AppCompatActivity {
     private long selectedDepartmentId = -1;
     private RecyclerView rvDepartments;
     private TextView tvReason;
+    private TextView textHeadline;
     private Button btnOpenSchedule;
     private final DepartmentAdapter adapter = new DepartmentAdapter();
 
@@ -55,6 +57,7 @@ public class AnalysisResultView extends AppCompatActivity {
 
         rvDepartments = findViewById(R.id.rvDepartments);
         tvReason = findViewById(R.id.tvReason);
+        textHeadline = findViewById(R.id.textResultHeadline);
         btnOpenSchedule = findViewById(R.id.btnOpenSchedule);
         rvDepartments.setLayoutManager(new LinearLayoutManager(this));
         rvDepartments.setAdapter(adapter);
@@ -115,19 +118,19 @@ public class AnalysisResultView extends AppCompatActivity {
 
     /** 분석 실패 — 진료과 직접 선택으로 안내 */
     private void showAnalysisFailure(String reason) {
-        showNoResult(reason != null ? reason : getString(R.string.analysis_failed));
+        showNoResult(R.string.analysis_headline_failed, reason != null ? reason : getString(R.string.analysis_failed));
     }
 
     /** 시간 초과 — 진료과 직접 선택으로 안내 */
     private void showTimeout(String reason) {
-        showNoResult(reason != null ? reason : getString(R.string.analysis_timeout));
+        showNoResult(R.string.analysis_headline_timeout, reason != null ? reason : getString(R.string.analysis_timeout));
     }
 
-    private void showNoResult(String message) {
+    private void showNoResult(int headlineRes, String message) {
+        textHeadline.setText(headlineRes);
         tvReason.setText(message);
         findViewById(R.id.textDepartmentsLabel).setVisibility(View.GONE);
         rvDepartments.setVisibility(View.GONE);
-        findViewById(R.id.spaceNoResult).setVisibility(View.VISIBLE);
         btnOpenSchedule.setVisibility(View.GONE);
     }
 
@@ -170,8 +173,8 @@ public class AnalysisResultView extends AppCompatActivity {
             long id = d.departmentId != null ? d.departmentId : -1;
             holder.name.setText(d.name);
             holder.rank.setText(getString(R.string.analysis_rank, position + 1));
-            holder.radio.setChecked(id == selectedId);
-            holder.itemView.setOnClickListener(v -> selectDepartment(id));
+            holder.card.setChecked(id == selectedId);
+            holder.card.setOnClickListener(v -> selectDepartment(id));
         }
 
         @Override
@@ -180,13 +183,13 @@ public class AnalysisResultView extends AppCompatActivity {
         }
 
         class Holder extends RecyclerView.ViewHolder {
-            final RadioButton radio;
+            final MaterialCardView card;
             final TextView name;
             final TextView rank;
 
             Holder(View view) {
                 super(view);
-                radio = view.findViewById(R.id.radioDepartment);
+                card = (MaterialCardView) view;
                 name = view.findViewById(R.id.textDepartmentName);
                 rank = view.findViewById(R.id.textDepartmentRank);
             }
