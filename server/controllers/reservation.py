@@ -18,6 +18,7 @@ _MISSING = object()
 
 
 def _slot_id(value) -> int:
+    """요청 값이 DB의 양수 BIGINT 시간대 ID인지 확인하고, 형식 오류는 400으로 반환한다."""
     if type(value) is not int or not 0 < value <= 2**63 - 1:
         raise ApiError("INVALID_INPUT", "올바른 시간대를 선택해 주세요.", 400)
     return value
@@ -40,6 +41,7 @@ def _expected_times(start_at, end_at) -> tuple[str, str] | None:
 
 
 def _find_slot(slot_id: int):
+    """시간대와 의료진 정보를 조회하고, 해당 시간대가 없으면 404를 발생시킨다."""
     slot = CommonDao.find_slot(slot_id)
     if slot is None:
         raise ApiError("NOT_FOUND", "시간대를 찾을 수 없습니다.", 404)
@@ -47,6 +49,7 @@ def _find_slot(slot_id: int):
 
 
 def _own_reservation(reservation_id: int) -> dict:
+    """예약의 존재를 먼저 확인하고, 현재 회원의 예약이 아니면 403을 발생시킨다."""
     member_id = AuthService.current_member_id()
     reservation = ReservationDao.find_by_id(reservation_id)
     if reservation is None:
@@ -57,6 +60,7 @@ def _own_reservation(reservation_id: int) -> dict:
 
 
 def _can_change(reservation: dict) -> bool:
+    """한국 시각 기준으로 아직 시작하지 않은 확정 예약인지 확인한다."""
     now = datetime.now(_KST).replace(tzinfo=None)
     return reservation["status"] == "CONFIRMED" and reservation["start_at"] > now
 
@@ -121,12 +125,14 @@ class ReservationController:
 @bp.get("/slots/<int:slot_id>/availability")
 @jwt_required()
 def _route_check_availability(slot_id: int):
+    """시간대의 예약 가능 여부와 의료진·진료과·시각 정보를 JSON으로 반환한다."""
     return jsonify(ReservationController.check_availability(slot_id))
 
 
 @bp.post("/reservations")
 @jwt_required()
 def _route_confirm_reservation():
+    """JSON 본문에서 시간대와 확인 시각을 읽어 예약을 확정하고 HTTP 201로 응답한다."""
     body = json_body()
     return jsonify(ReservationController.confirm_reservation(
         body.get("slotId"), body.get("startAt", _MISSING), body.get("endAt", _MISSING),
@@ -136,18 +142,21 @@ def _route_confirm_reservation():
 @bp.get("/reservations/me")
 @jwt_required()
 def _route_get_my_reservations():
+    """인증된 회원의 확정·취소 예약 목록을 JSON으로 반환한다."""
     return jsonify(ReservationController.get_my_reservations())
 
 
 @bp.get("/reservations/<int:reservation_id>/changeable-slots")
 @jwt_required()
 def _route_get_changeable_slots(reservation_id: int):
+    """지정한 예약에서 선택할 수 있는 대체 시간대를 JSON으로 반환한다."""
     return jsonify(ReservationController.get_changeable_slots(reservation_id))
 
 
 @bp.put("/reservations/<int:reservation_id>")
 @jwt_required()
 def _route_change_reservation(reservation_id: int):
+    """JSON 본문의 대상 시간대와 확인 시각으로 예약을 변경하고 결과를 반환한다."""
     body = json_body()
     return jsonify(ReservationController.change_reservation(
         reservation_id, body.get("slotId"), body.get("startAt", _MISSING), body.get("endAt", _MISSING),
@@ -157,5 +166,6 @@ def _route_change_reservation(reservation_id: int):
 @bp.post("/reservations/<int:reservation_id>/cancel")
 @jwt_required()
 def _route_cancel_reservation(reservation_id: int):
+    """지정한 예약을 취소하고 성공 여부를 JSON으로 반환한다."""
     ReservationController.cancel_reservation(reservation_id)
     return jsonify({"success": True})
