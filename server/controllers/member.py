@@ -29,8 +29,10 @@ _LOGIN_FAILED = ("UNAUTHORIZED", "아이디 또는 비밀번호가 올바르지 
 
 
 class MemberController:
+    """회원 가입·로그인·탈퇴 요청을 처리한다 (클래스 다이어그램 MemberController)."""
     @staticmethod
     def sign_up(login_id, password) -> None:
+        """아이디·비밀번호 규칙을 확인하고 새 회원을 저장한다. 아이디가 이미 있으면 409 DUPLICATE_LOGIN_ID."""
         MemberController._validate_login_id(login_id)
         MemberController._validate_password(password)
         if MemberDao.find_by_login_id(login_id) is not None:
@@ -43,6 +45,14 @@ class MemberController:
 
     @staticmethod
     def login(login_id, password) -> dict:
+        """아이디·비밀번호를 확인하고 토큰을 발급한다.
+
+        없는 아이디도 비밀번호 확인과 비슷한 시간이 걸리게 해 아이디 존재 여부를 드러내지 않는다.
+        틀리면 401, 탈퇴 계정이면 409 ACCOUNT_NOT_ACTIVE.
+
+        Returns:
+            LoginResultDto (memberId, role, doctorId, token).
+        """
         if not isinstance(login_id, str) or not isinstance(password, str) or not login_id or not password:
             raise ApiError("INVALID_INPUT", "아이디와 비밀번호를 입력하세요.", 400)
         member = MemberDao.find_by_login_id(login_id)
@@ -60,6 +70,7 @@ class MemberController:
 
     @staticmethod
     def withdraw(confirm_password) -> None:
+        """비밀번호를 다시 확인한 뒤 회원을 탈퇴시키고 확정 예약을 함께 취소한다. 틀리면 401."""
         member_id = AuthService.current_member_id()
         if not isinstance(confirm_password, str) or not confirm_password:
             raise ApiError("INVALID_INPUT", "비밀번호를 입력하세요.", 400)
@@ -72,21 +83,25 @@ class MemberController:
     # ---- 내부 함수 ----
     @staticmethod
     def _validate_login_id(login_id) -> None:
+        """아이디가 영문·숫자·_ 4~20자가 아니면 400."""
         if not isinstance(login_id, str) or not _LOGIN_ID.fullmatch(login_id):
             raise ApiError("INVALID_INPUT", "아이디는 영문·숫자·_ 4~20자로 입력하세요.", 400)
 
     @staticmethod
     def _validate_password(password) -> None:
+        """비밀번호가 8~64자가 아니면 400."""
         if not isinstance(password, str) or not (_PASSWORD_MIN <= len(password) <= _PASSWORD_MAX):
             raise ApiError("INVALID_INPUT", "비밀번호는 8~64자로 입력하세요.", 400)
 
     @staticmethod
     def _duplicate() -> ApiError:
+        """아이디 중복 오류(409)를 만든다."""
         return ApiError("DUPLICATE_LOGIN_ID", "이미 사용 중인 아이디입니다.", 409)
 
 
 @bp.post("/members")
 def _route_sign_up():
+    """POST /api/members — 회원 가입 (201)."""
     body = json_body()
     MemberController.sign_up(body.get("loginId"), body.get("password"))
     return jsonify(success()), 201
@@ -94,6 +109,7 @@ def _route_sign_up():
 
 @bp.post("/auth/login")
 def _route_login():
+    """POST /api/auth/login — 로그인."""
     body = json_body()
     return jsonify(MemberController.login(body.get("loginId"), body.get("password")))
 
@@ -101,6 +117,7 @@ def _route_login():
 @bp.post("/members/me/withdraw")
 @jwt_required()
 def _route_withdraw():
+    """POST /api/members/me/withdraw — 회원 탈퇴 (토큰 필요)."""
     body = json_body()
     MemberController.withdraw(body.get("confirmPassword"))
     return jsonify(success())

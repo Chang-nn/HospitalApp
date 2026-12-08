@@ -21,6 +21,14 @@ BLUEPRINTS = [
 
 
 def create_app(overrides: dict | None = None) -> Flask:
+    """Flask 앱을 만들고 설정·JWT·DB·오류 처리·기능별 Blueprint(/api)를 등록한다.
+
+    Args:
+        overrides: 시험 등에서 덮어쓸 설정 (예: {"DB_NAME": "hospital_test"}).
+
+    Returns:
+        설정이 끝난 Flask 앱.
+    """
     app = Flask(__name__)
     app.config.update(load_config())
     if overrides:

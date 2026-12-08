@@ -4,6 +4,7 @@ from dto.common import department_dto
 
 
 def analysis_result_dto(status: str, departments: list[Department], reason: str | None, emergency: bool) -> dict:
+    """AnalysisResultDto {status, departments, reason, emergency}."""
     return {
         "status": status,
         "departments": [department_dto(d) for d in departments],

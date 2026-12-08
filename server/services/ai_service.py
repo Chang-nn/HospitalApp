@@ -111,6 +111,11 @@ _COMPILED_EMERGENCY = [re.compile(p) for p in _EMERGENCY]
 
 
 class ExternalAiService:
+    """증상 문장으로 진료과를 추천한다.
+
+    지금은 서버 안의 규칙(키워드 점수·부정 표현·소아·응급 표현)으로 분석한다.
+    외부 AI API로 바꿀 때도 이 클래스의 메서드 모양은 그대로 둔다.
+    """
     @staticmethod
     def analyze_symptom(text: str, departments: list[Department]) -> AnalysisResult:
         """증상 문장 → 추천 진료과(DB에 있는 것만, 최대 3개)와 응급 여부."""
@@ -153,11 +158,13 @@ class ExternalAiService:
 
     @staticmethod
     def _is_emergency(text: str) -> bool:
+        """응급 표현(가슴 통증·호흡 곤란·의식 저하 등)이 있으면 True."""
         compact = _compact(text)
         return any(_matches(p, compact) for p in _COMPILED_EMERGENCY)
 
 
 def _compact(text: str) -> str:
+    """공백을 모두 지우고 소문자로 바꾼다 (띄어쓰기와 상관없이 찾기 위해)."""
     return re.sub(r"\s+", "", text).lower()
 
 

@@ -15,17 +15,21 @@ _UNAUTHORIZED = ("UNAUTHORIZED", "로그인이 필요합니다.", 401)
 
 
 class AuthService:
+    """토큰 발급과 현재 회원·역할·권한 확인. 회원 정보는 항상 토큰과 DB에서만 얻는다."""
     @staticmethod
     def issue_token(member_id: int, role: MemberRole | str) -> str:
+        """회원 번호를 identity로, 역할을 role 클레임으로 담은 JWT를 발급한다."""
         role_value = role.value if isinstance(role, MemberRole) else str(role)
         return create_access_token(identity=str(member_id), additional_claims={"role": role_value})
 
     @staticmethod
     def current_member_id() -> int:
+        """현재 요청의 회원 번호. 토큰이 없거나 만료·탈퇴 회원이면 401."""
         return AuthService._current_member()["member_id"]
 
     @staticmethod
     def current_role() -> MemberRole:
+        """현재 요청 회원의 역할 (USER·DOCTOR·ADMIN)."""
         return MemberRole(AuthService._current_member()["role"])
 
     @staticmethod
@@ -77,14 +81,17 @@ def init_auth(app: Flask) -> JWTManager:
 
     @jwt.unauthorized_loader
     def _missing(reason):
+        """토큰 없음 → 401."""
         return error_response(*_UNAUTHORIZED)
 
     @jwt.invalid_token_loader
     def _invalid(reason):
+        """형식이 틀린 토큰 → 401."""
         return error_response(*_UNAUTHORIZED)
 
     @jwt.expired_token_loader
     def _expired(header, payload):
+        """만료된 토큰 → 401 (다시 로그인 안내)."""
         return error_response("UNAUTHORIZED", "로그인이 만료되었습니다. 다시 로그인하세요.", 401)
 
     return jwt

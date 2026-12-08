@@ -15,20 +15,24 @@ _SLOT_SELECT = (
 
 
 class CommonDao:
+    """여러 기능이 함께 쓰는 진료과·의료진·시간대 조회."""
     @staticmethod
     def find_all_departments() -> list[Department]:
+        """모든 진료과를 번호 순으로 돌려준다."""
         with transaction() as cur:
             cur.execute("SELECT department_id, name FROM department ORDER BY department_id")
             return [Department.from_row(r) for r in cur.fetchall()]
 
     @staticmethod
     def find_department(department_id: int) -> Department | None:
+        """진료과 1건. 없으면 None."""
         with transaction() as cur:
             cur.execute("SELECT department_id, name FROM department WHERE department_id = %s", (department_id,))
             return Department.from_row(cur.fetchone())
 
     @staticmethod
     def find_doctor(doctor_id: int) -> Doctor | None:
+        """의료진 1건 (진료과 이름 포함). 없으면 None."""
         with transaction() as cur:
             cur.execute(
                 "SELECT d.doctor_id, d.name, d.department_id, d.member_id, p.name AS department_name "

@@ -9,6 +9,7 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 
 
 def load_config() -> dict:
+    """.env(없으면 기본값)에서 DB·JWT·AI 설정을 읽어 Flask 설정 dict로 돌려준다."""
     return {
         "DB_HOST": os.getenv("DB_HOST", "localhost"),
         "DB_PORT": int(os.getenv("DB_PORT", "3306")),

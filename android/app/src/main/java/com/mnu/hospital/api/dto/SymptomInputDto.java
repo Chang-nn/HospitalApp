@@ -9,6 +9,8 @@ public class SymptomInputDto {
     public String text;
 
     /**
+     * 분석 요청 본문을 만든다.
+     *
      * @param inputType 입력 방식
      * @param text      다듬은 증상 문장
      */

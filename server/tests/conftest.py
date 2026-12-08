@@ -28,6 +28,7 @@ from db import connection_params, transaction  # noqa: E402
 
 @pytest.fixture(scope="session")
 def app():
+    """시험 DB(이름이 _test로 끝나야 함)를 쓰는 앱. 시험 전체에서 하나만 만든다."""
     test_db = load_config()["TEST_DB_NAME"]
     if not test_db.endswith("_test"):
         pytest.exit("TEST_DB_NAME 은 '_test' 로 끝나야 합니다 (개발 DB를 지우지 않도록).")
@@ -36,6 +37,7 @@ def app():
 
 @pytest.fixture(autouse=True)
 def _fresh_db(request, app):
+    """시험마다 시험 DB를 지우고 시험 데이터로 다시 만든다 (nodb 표시 시험은 건너뜀)."""
     if request.node.get_closest_marker("nodb"):
         yield
         return
@@ -52,12 +54,15 @@ def _fresh_db(request, app):
 
 @pytest.fixture
 def client(app):
+    """API 요청을 보내는 Flask 시험 클라이언트."""
     return app.test_client()
 
 
 @pytest.fixture
 def login(app):
+    """시험 계정 아이디로 Authorization 헤더를 만드는 함수를 돌려준다."""
     def _login(client, login_id: str) -> dict:
+        """아이디에 해당하는 회원의 토큰으로 {"Authorization": "Bearer ..."} 를 만든다."""
         with transaction() as cur:
             cur.execute("SELECT member_id, role FROM member WHERE login_id = %s", (login_id,))
             row = cur.fetchone()
@@ -71,7 +76,9 @@ def login(app):
 
 @pytest.fixture
 def sql():
+    """시험 DB에 SQL을 실행하고 결과 행 목록을 돌려주는 함수를 돌려준다."""
     def _sql(query: str, params: tuple = ()) -> list[dict]:
+        """SQL을 한 트랜잭션으로 실행하고 결과 행(dict) 목록을 돌려준다."""
         with transaction() as cur:
             cur.execute(query, params)
             return list(cur.fetchall())

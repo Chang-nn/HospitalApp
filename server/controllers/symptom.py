@@ -28,10 +28,12 @@ _executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="symptom-ai")
 
 
 def _invalid(message: str) -> ApiError:
+    """입력 오류(400 INVALID_INPUT)를 만든다."""
     return ApiError("INVALID_INPUT", message, 400)
 
 
 class SymptomInputController:
+    """증상 입력을 확인한다 (클래스 다이어그램 SymptomInputController)."""
     @staticmethod
     def validate_input(input_type, text) -> SymptomInput:
         """입력 방식·문장 확인 → 공백을 정리해 확정한 SymptomInput."""
@@ -49,6 +51,7 @@ class SymptomInputController:
 
 
 class SymptomAnalysisController:
+    """증상 분석을 요청하고 결과를 확인·정리한다. 5초가 넘으면 TIMEOUT으로 돌려준다."""
     TIMEOUT_SECONDS = 5.0
 
     @staticmethod
@@ -98,6 +101,7 @@ class SymptomAnalysisController:
 @bp.post("/symptoms/analyze")
 @jwt_required()
 def _route_analyze():
+    """POST /api/symptoms/analyze — 증상 분석 (토큰 필요, 증상 문장은 저장·기록하지 않는다)."""
     AuthService.current_member_id()  # 탈퇴 회원 토큰이면 401
     body = json_body()
     symptom = SymptomInputController.validate_input(body.get("inputType"), body.get("text"))
