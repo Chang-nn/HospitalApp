@@ -3,7 +3,7 @@
 DAO는 DB 행(dict)을 from_row()로 Entity로 바꿔 돌려준다.
 필드나 메서드가 더 필요하면 팀장에게 요청한다.
 """
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from datetime import datetime
 
 import bcrypt
@@ -69,6 +69,28 @@ class TimeSlot(_FromRow):
     def is_available(self, now: datetime) -> bool:
         """예약 가능 = AVAILABLE 이고 시작 시각이 지금보다 뒤 (공통 계약 9장 ③)."""
         return self.status == "AVAILABLE" and self.start_at > now
+
+
+@dataclass
+class SymptomInput:
+    """증상 입력 (②). DB에 저장하지 않는다."""
+    input_type: str
+    confirmed_text: str | None = None
+
+    def confirm(self, text: str) -> str:
+        """앞뒤·중복 공백을 정리한 문장을 확정한다."""
+        self.confirmed_text = " ".join(text.split())
+        return self.confirmed_text
+
+
+@dataclass
+class AnalysisResult:
+    """증상 분석 결과 (②). DB에 저장하지 않고 로그에도 남기지 않는다."""
+    status: str
+    reason: str | None
+    analyzed_at: datetime
+    departments: list[Department] = field(default_factory=list)
+    emergency: bool = False
 
 
 @dataclass
