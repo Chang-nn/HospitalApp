@@ -1,7 +1,31 @@
-// 담당: 최비아 ③ | 의료진 일정 조회 API 5개
-// 공통 계약 9장의 경로·JSON 그대로 Retrofit 메서드를 선언한다. 경로 앞에 "/"를 붙이지 않는다 (예: @GET("departments")).
+// 담당: 최비아 ③
 package com.mnu.hospital.api;
 
+import com.mnu.hospital.api.dto.DepartmentDto;
+import com.mnu.hospital.api.dto.DoctorDto;
+import com.mnu.hospital.api.dto.TimeSlotDto;
+
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.http.GET;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
+
 public interface ScheduleQueryApi {
-    // TODO
+    @GET("departments")
+    Call<List<DepartmentDto>> getDepartments();
+
+    @GET("departments/{departmentId}/doctors")
+    Call<List<DoctorDto>> getDoctors(@Path("departmentId") long departmentId);
+
+    @GET("doctors/{doctorId}/available-dates")
+    Call<List<String>> getAvailableDates(@Path("doctorId") long doctorId);
+
+    @GET("doctors/{doctorId}/available-slots")
+    Call<List<TimeSlotDto>> getAvailableSlots(@Path("doctorId") long doctorId,
+                                             @Query("date") String date);
+
+    @GET("doctors/me/slots")
+    Call<List<TimeSlotDto>> getMySlots();
 }
