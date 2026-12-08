@@ -27,6 +27,7 @@ import com.mnu.hospital.ui.common.ConfirmSheet;
 import com.mnu.hospital.ui.common.HospitalActivity;
 import com.mnu.hospital.ui.common.Notice;
 import com.mnu.hospital.ui.common.SelectSheet;
+import com.mnu.hospital.ui.schedule.ScheduleView;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -153,7 +154,7 @@ public class ReservationView extends HospitalActivity {
                             Intent intent = new Intent(getIntent());
                             intent.removeExtra(Extras.SLOT_ID);
                             setIntent(intent);
-                            showMyReservations();
+                            showConfirmedReservation(result);
                         }, error -> {
                             if ("SLOT_UNAVAILABLE".equals(error.code)) {
                                 finish();
@@ -184,6 +185,9 @@ public class ReservationView extends HospitalActivity {
             }
             if (reservations.isEmpty()) {
                 showMessage(R.string.reservation_list_empty);
+                // 빈 목록에서 바로 일정 조회로
+                showAction(primary, R.string.reservation_go_schedule,
+                        () -> startActivity(new Intent(this, ScheduleView.class)));
             }
             for (ReservationDto reservation : reservations) {
                 View row = addSummary(reservation.doctorName, reservation.departmentName,
@@ -209,6 +213,23 @@ public class ReservationView extends HospitalActivity {
             showAction(primary, R.string.reservation_change_button, this::requestChange);
             showAction(secondary, R.string.reservation_cancel_button, this::selectCancelTarget);
         }
+    }
+
+    /**
+     * 예약을 확정한 직후: 목록 대신 방금 만든 예약을 "예약 완료" 제목과 안내 문구로 바로 보여 준다.
+     * [목록으로]를 누르면 내 예약 목록으로 간다.
+     *
+     * @param reservation 서버가 돌려준 새 예약 (없으면 목록을 보여 준다)
+     */
+    private void showConfirmedReservation(ReservationDto reservation) {
+        if (reservation == null) {
+            showMyReservations();
+            return;
+        }
+        selected = reservation;
+        showReservationDetail();
+        heading.setText(R.string.reservation_done_title);
+        showMessage(R.string.reservation_done_message);
     }
 
     private void requestChange() {

@@ -26,6 +26,7 @@ import com.mnu.hospital.api.DateTimeText;
 import com.mnu.hospital.api.Extras;
 import com.mnu.hospital.api.ScheduleQueryApi;
 import com.mnu.hospital.api.TokenStore;
+import com.mnu.hospital.api.dto.AvailableDateDto;
 import com.mnu.hospital.api.dto.DoctorDto;
 import com.mnu.hospital.api.dto.MemberRole;
 import com.mnu.hospital.api.dto.SlotStatus;
@@ -48,6 +49,7 @@ import retrofit2.Response;
  * 진료과·의료진·날짜·시간 모두 한 줄에 하나씩 세로 카드 목록으로 보여 준다.
  * 시간을 고르면 바로 예약 화면으로 가지 않고, 고른 일정을 확인 시트로 먼저 보여 준다.
  * 이미 예약된 시간은 "예약 마감" 회색 카드로 보이고 누를 수 없다.
+ * 화면 위에는 지금까지 고른 것(진료과 › 의료진 › 날짜)을, 날짜 카드에는 남은 자리 수를 보여 준다.
  */
 public class ScheduleView extends HospitalActivity {
     private enum Step { DEPARTMENTS, DOCTORS, DATES, TIMES, MY_SCHEDULE }
@@ -55,6 +57,7 @@ public class ScheduleView extends HospitalActivity {
     private ScheduleQueryApi api;
     private RecyclerView list;
     private TextView heading;
+    private TextView path;
     private TextView emptyMessage;
     private ProgressBar loading;
     private Button retry;
@@ -78,6 +81,7 @@ public class ScheduleView extends HospitalActivity {
         list = findViewById(R.id.schedule_list);
         list.setLayoutManager(new LinearLayoutManager(this));
         heading = findViewById(R.id.schedule_heading);
+        path = findViewById(R.id.schedule_path);
         emptyMessage = findViewById(R.id.schedule_empty);
         loading = findViewById(R.id.schedule_loading);
         retry = findViewById(R.id.schedule_retry);
@@ -244,15 +248,19 @@ public class ScheduleView extends HospitalActivity {
         switch (step) {
             case DEPARTMENTS:
                 load(api.getDepartments(), R.string.schedule_choose_department, R.string.schedule_no_departments,
-                        item -> item.name, item -> showDoctorsByDepartment(item.departmentId));
+                        item -> item.name, item -> {
+                            departmentName = item.name;
+                            showDoctorsByDepartment(item.departmentId);
+                        });
                 break;
             case DOCTORS:
                 load(api.getDoctors(departmentId), R.string.schedule_choose_doctor, R.string.schedule_no_doctors,
                         item -> item.name, this::selectDoctor);
                 break;
             case DATES:
-                load(api.getAvailableDates(doctorId), R.string.schedule_choose_date, R.string.schedule_no_dates,
-                        DateTimeText::date, this::selectDate);
+                load(api.getAvailableDatesWithCount(doctorId), R.string.schedule_choose_date, R.string.schedule_no_dates,
+                        item -> DateTimeText.date(item.date), item -> selectDate(item.date), null,
+                        item -> getString(R.string.schedule_remaining, item.availableCount));
                 break;
             case TIMES:
                 load(api.getSlotsWithBooked(doctorId, day), R.string.schedule_choose_time, R.string.schedule_no_times,
@@ -278,7 +286,30 @@ public class ScheduleView extends HospitalActivity {
 
     private <T> void load(Call<List<T>> call, int title, int emptyText,
                           Function<T, String> label, Consumer<T> select) {
-        load(call, title, emptyText, label, select, null);
+        load(call, title, emptyText, label, select, null, null);
+    }
+
+    private <T> void load(Call<List<T>> call, int title, int emptyText,
+                          Function<T, String> label, Consumer<T> select, Function<T, SlotStatus> status) {
+        load(call, title, emptyText, label, select, status, null);
+    }
+
+    /** 화면 위 선택 경로: 의료진 단계는 "내과", 날짜는 "내과 › 김하늘", 시간은 "내과 › 김하늘 › 12/10 (목)". */
+    private void showPath() {
+        List<String> parts = new java.util.ArrayList<>();
+        if (step == Step.DOCTORS || step == Step.DATES || step == Step.TIMES) {
+            if (departmentName != null) {
+                parts.add(departmentName);
+            }
+        }
+        if ((step == Step.DATES || step == Step.TIMES) && doctorName != null) {
+            parts.add(doctorName);
+        }
+        if (step == Step.TIMES && day != null) {
+            parts.add(DateTimeText.date(day));
+        }
+        path.setText(String.join(getString(R.string.schedule_path_separator), parts));
+        path.setVisibility(parts.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /**
@@ -291,15 +322,18 @@ public class ScheduleView extends HospitalActivity {
      * @param select 항목 선택 시 실행할 동작, 읽기 전용 목록은 {@code null}
      * @param status 카드 상태를 반환하는 함수, 없으면 {@code null}.
      *               내 일정에서는 배지로, 시간 선택에서는 BOOKED 카드를 회색·누를 수 없게 하는 데 쓴다
+     * @param hint 카드 오른쪽 보조 문구 (예: "5자리 남음"), 없으면 {@code null}
      * @param <T> 목록 항목의 타입
      */
     private <T> void load(Call<List<T>> call, int title, int emptyText,
-                          Function<T, String> label, Consumer<T> select, Function<T, SlotStatus> status) {
+                          Function<T, String> label, Consumer<T> select, Function<T, SlotStatus> status,
+                          Function<T, String> hint) {
         if (activeCall != null) {
             activeCall.cancel();
         }
         activeCall = call;
         heading.setText(title);
+        showPath();
         list.setAdapter(null);
         list.setVisibility(View.GONE);
         emptyMessage.setVisibility(View.GONE);
@@ -324,7 +358,7 @@ public class ScheduleView extends HospitalActivity {
                     emptyMessage.setVisibility(View.VISIBLE);
                     return;
                 }
-                showCards(items, label, select, status);
+                showCards(items, label, select, status, hint);
             }
         };
         call.enqueue(new Callback<List<T>>() {
@@ -345,7 +379,7 @@ public class ScheduleView extends HospitalActivity {
     }
 
     private <T> void showCards(List<T> items, Function<T, String> label, Consumer<T> select,
-                               Function<T, SlotStatus> status) {
+                               Function<T, SlotStatus> status, Function<T, String> hint) {
         int layout = select == null ? R.layout.item_schedule_entry : R.layout.item_schedule_choice;
         list.setAdapter(new RecyclerView.Adapter<ScheduleCard>() {
             @NonNull
@@ -359,6 +393,11 @@ public class ScheduleView extends HospitalActivity {
             public void onBindViewHolder(@NonNull ScheduleCard holder, int position) {
                 T item = items.get(position);
                 holder.text.setText(label.apply(item));
+                if (holder.hint != null) {
+                    String hintText = hint == null ? null : hint.apply(item);
+                    holder.hint.setText(hintText);
+                    holder.hint.setVisibility(hintText == null ? View.GONE : View.VISIBLE);
+                }
                 SlotStatus slotStatus = status == null ? null : status.apply(item);
                 if (holder.availableBadge != null) {
                     holder.availableBadge.setVisibility(slotStatus == SlotStatus.AVAILABLE ? View.VISIBLE : View.GONE);
@@ -405,6 +444,7 @@ public class ScheduleView extends HospitalActivity {
         final TextView text;
         final View availableBadge;
         final View bookedBadge;
+        final TextView hint;
 
         ScheduleCard(MaterialCardView card) {
             super(card);
@@ -412,6 +452,7 @@ public class ScheduleView extends HospitalActivity {
             text = card.findViewById(R.id.schedule_item_text);
             availableBadge = card.findViewById(R.id.schedule_available_badge);
             bookedBadge = card.findViewById(R.id.schedule_booked_badge);
+            hint = card.findViewById(R.id.schedule_item_hint);
         }
     }
 }

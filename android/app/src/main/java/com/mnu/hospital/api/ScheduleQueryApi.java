@@ -1,6 +1,7 @@
 // 담당: 최비아 ③
 package com.mnu.hospital.api;
 
+import com.mnu.hospital.api.dto.AvailableDateDto;
 import com.mnu.hospital.api.dto.DepartmentDto;
 import com.mnu.hospital.api.dto.DoctorDto;
 import com.mnu.hospital.api.dto.TimeSlotDto;
@@ -50,6 +51,10 @@ public interface ScheduleQueryApi {
      * @param date 조회할 날짜 ({@code yyyy-MM-dd} 형식)
      * @return 시작 시각 순으로 정렬된 예약 가능 시간대 목록을 반환하는 요청
      */
+    /** 예약 가능 날짜를 그날 남은 시간대 수와 함께 받는다 (날짜 카드의 "N자리 남음"). */
+    @GET("doctors/{doctorId}/available-dates?withCount=true")
+    Call<List<AvailableDateDto>> getAvailableDatesWithCount(@Path("doctorId") long doctorId);
+
     @GET("doctors/{doctorId}/available-slots")
     Call<List<TimeSlotDto>> getAvailableSlots(@Path("doctorId") long doctorId,
                                              @Query("date") String date);

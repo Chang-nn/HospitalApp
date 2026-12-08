@@ -19,6 +19,8 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputLayout;
 
 import com.mnu.hospital.R;
@@ -74,9 +76,30 @@ public class SymptomInputView extends HospitalActivity {
                 inputSymptom(s.toString());
             }
         });
+        setupQuickWords();
         btnVoice.setOnClickListener(v -> startVoiceInput());
         btnConfirm.setOnClickListener(v -> confirmSymptom());
         inputSymptom("");
+    }
+
+    /** 자주 쓰는 증상 칩을 만든다. 누르면 입력칸 끝에 쉼표로 붙인다 ({@link SymptomValidator#appendKeyword}). */
+    private void setupQuickWords() {
+        ChipGroup group = findViewById(R.id.chipsSymptom);
+        for (String word : getResources().getStringArray(R.array.symptom_quick_words)) {
+            Chip chip = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
+            chip.setText(word);
+            chip.setCheckable(false);
+            chip.setChipBackgroundColorResource(R.color.surface);
+            chip.setChipStrokeColorResource(R.color.outline);
+            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+            chip.setTextColor(getColor(R.color.text_primary));
+            chip.setOnClickListener(v -> {
+                String merged = SymptomValidator.appendKeyword(etSymptom.getText().toString(), word);
+                etSymptom.setText(merged);
+                etSymptom.setSelection(merged.length());
+            });
+            group.addView(chip);
+        }
     }
 
     /** 글 입력 — 오류 표시를 지운다 (글자 수는 입력칸 아래에 자동 표시). 입력창을 다 지우면 다시 글 입력으로 본다. */

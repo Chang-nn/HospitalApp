@@ -22,6 +22,16 @@
             android:layout_weight="1"
             android:textAppearance="@style/TextAppearance.Hospital.Subtitle" />
 
+        <!-- 오른쪽 보조 문구 (날짜 카드의 "5자리 남음") -->
+        <TextView
+            android:id="@+id/schedule_item_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:textAppearance="@style/TextAppearance.Hospital.BodySecondary"
+            android:textColor="@color/primary"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/schedule_booked_badge"
             style="@style/Widget.Hospital.Badge.Neutral"

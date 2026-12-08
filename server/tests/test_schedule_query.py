@@ -92,6 +92,12 @@ def test_availability_filters_and_sorts_slots_and_dates(client, login, sql):
     response = client.get(base + "/available-dates", headers=headers)
     assert response.status_code == 200
     assert response.get_json() == [first_day.isoformat(), second_day.isoformat()]
+    # withCount=true: 날짜마다 남은(AVAILABLE) 시간대 수 — 첫날은 09:00·11:00 두 개 (10:00 은 BOOKED)
+    response = client.get(base + "/available-dates?withCount=true", headers=headers)
+    assert response.get_json() == [
+        {"date": first_day.isoformat(), "availableCount": 2},
+        {"date": second_day.isoformat(), "availableCount": 1},
+    ]
     sql(
         "UPDATE time_slot SET status = 'BOOKED' WHERE doctor_id = %s AND DATE(start_at) = %s",
         (1, first_day),

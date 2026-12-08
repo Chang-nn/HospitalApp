@@ -35,11 +35,17 @@ class ScheduleQueryController:
         return [doctor_dto(item) for item in ScheduleQueryDao.find_doctors_by_department(department_id)]
 
     @staticmethod
-    def get_available_dates(doctor_id: int) -> list[str]:
-        """의료진의 예약 가능 날짜를 ISO 날짜 문자열 목록으로 반환한다."""
+    def get_available_dates(doctor_id: int, with_count: bool = False) -> list:
+        """의료진의 예약 가능 날짜를 ISO 날짜 문자열 목록으로 반환한다.
+
+        with_count 가 True 면 [{"date": "2026-12-10", "availableCount": 5}, …] 처럼 그날 남은 시간대 수를 함께 준다.
+        """
         AuthService.current_member_id()
         if CommonDao.find_doctor(doctor_id) is None:
             raise ApiError("NOT_FOUND", "의료진을 찾을 수 없습니다.", 404)
+        if with_count:
+            return [{"date": day.isoformat(), "availableCount": count}
+                    for day, count in ScheduleQueryDao.find_available_date_counts(doctor_id)]
         return [day.isoformat() for day in ScheduleQueryDao.find_available_dates(doctor_id)]
 
     @staticmethod
@@ -83,8 +89,12 @@ def _route_get_doctors(department_id: int):
 @bp.get("/doctors/<int:doctor_id>/available-dates")
 @jwt_required()
 def _route_get_available_dates(doctor_id: int):
-    """경로의 의료진 ID에 해당하는 예약 가능 날짜 목록을 JSON으로 응답한다."""
-    return jsonify(ScheduleQueryController.get_available_dates(doctor_id))
+    """경로의 의료진 ID에 해당하는 예약 가능 날짜 목록을 JSON으로 응답한다.
+
+    withCount=true 를 붙이면 날짜마다 남은 시간대 수(availableCount)를 함께 준다.
+    """
+    with_count = request.args.get("withCount", "false").lower() == "true"
+    return jsonify(ScheduleQueryController.get_available_dates(doctor_id, with_count))
 
 
 @bp.get("/doctors/<int:doctor_id>/available-slots")

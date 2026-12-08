@@ -1,13 +1,15 @@
 // 담당: 고영창 ① | 회원 화면 — 로그인·가입·탈퇴 (클래스 다이어그램 MemberView)
 // - 시작 화면(StartView)의 [로그인]/[회원가입] 으로 들어온다 (EXTRA_SIGN_UP)
 // - 로그인 성공: TokenStore.save() → MainActivity
-// - 가입 성공: 로그인 모드로 돌아가 아이디를 채워 둔다
+// - 가입 성공: 같은 아이디·비밀번호로 바로 로그인해 메뉴로 간다
+// - 키보드의 완료 키를 누르면 로그인(가입) 버튼을 누른 것과 같다
 // - 탈퇴: 메뉴에서 EXTRA_WITHDRAW 로 들어오면 비밀번호 확인 시트 → 탈퇴 → 시작 화면
 package com.mnu.hospital.ui.member;
 
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.inputmethod.EditorInfo;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -119,6 +121,16 @@ public class MemberView extends HospitalActivity {
             }
         });
         btnToggleMode.setOnClickListener(v -> setSignUpMode(!signUpMode));
+        // 마지막 입력칸에서 키보드 완료 키 → 제출
+        TextView.OnEditorActionListener submitOnDone = (view, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE && btnSubmit.isEnabled()) {
+                btnSubmit.performClick();
+                return true;
+            }
+            return false;
+        };
+        editPassword.setOnEditorActionListener(submitOnDone);
+        editPasswordConfirm.setOnEditorActionListener(submitOnDone);
         setSignUpMode(getIntent().getBooleanExtra(EXTRA_SIGN_UP, false));
     }
 
@@ -130,6 +142,11 @@ public class MemberView extends HospitalActivity {
             toast(R.string.member_error_empty);
             return;
         }
+        login(loginId, password);
+    }
+
+    /** 서버에 로그인한다. 성공하면 메뉴로 (가입 직후 자동 로그인에도 쓴다). */
+    private void login(String loginId, String password) {
         setLoading(true);
         api.login(new MemberApi.Credentials(loginId, password)).enqueue(new ApiCallback<LoginResultDto>(this) {
             @Override
@@ -168,10 +185,9 @@ public class MemberView extends HospitalActivity {
         api.signUp(new MemberApi.Credentials(loginId, password)).enqueue(new ApiCallback<SuccessResponse>(this) {
             @Override
             public void onSuccess(SuccessResponse body) {
-                toast(R.string.member_sign_up_done);
-                setSignUpMode(false);
-                editLoginId.setText(loginId);
-                editPassword.setText("");
+                // 가입 직후 같은 아이디·비밀번호로 바로 로그인한다
+                Notice.carry(getText(R.string.member_sign_up_done));
+                login(loginId, password);
             }
 
             @Override
@@ -228,6 +244,8 @@ public class MemberView extends HospitalActivity {
         textTitle.setText(signUp ? R.string.member_title_sign_up : R.string.member_title_login);
         textSubtitle.setText(signUp ? R.string.member_subtitle_sign_up : R.string.member_subtitle_login);
         layoutPasswordConfirm.setVisibility(signUp ? View.VISIBLE : View.GONE);
+        // 가입 모드에서는 비밀번호 다음 칸(비밀번호 확인)으로, 로그인 모드에서는 바로 제출
+        editPassword.setImeOptions(signUp ? EditorInfo.IME_ACTION_NEXT : EditorInfo.IME_ACTION_DONE);
         btnSubmit.setText(signUp ? R.string.member_action_sign_up : R.string.member_action_login);
         btnToggleMode.setText(signUp ? R.string.member_toggle_to_login : R.string.member_toggle_to_sign_up);
         clearErrors();

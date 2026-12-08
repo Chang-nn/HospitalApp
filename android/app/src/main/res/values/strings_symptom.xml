@@ -9,6 +9,19 @@
     <string name="symptom_guide">언제부터, 어디가, 어떻게 불편한지 적어 주세요.\n예: 이틀 전부터 목이 아프고 기침이 나요.</string>
     <string name="symptom_hint">증상 (2~500자)</string>
     <string name="symptom_action_voice">음성으로 입력</string>
+    <string name="symptom_quick_label">자주 쓰는 증상 (누르면 입력칸에 추가돼요)</string>
+    <string-array name="symptom_quick_words">
+        <item>두통</item>
+        <item>발열</item>
+        <item>기침</item>
+        <item>목 아픔</item>
+        <item>콧물</item>
+        <item>복통</item>
+        <item>설사</item>
+        <item>어지러움</item>
+        <item>허리 통증</item>
+        <item>피부 가려움</item>
+    </string-array>
     <string name="symptom_action_analyze">진료과 추천받기</string>
     <string name="symptom_voice_prompt">증상을 말씀해 주세요</string>
     <string name="symptom_voice_unavailable">이 기기에서는 음성 입력을 사용할 수 없습니다.</string>
