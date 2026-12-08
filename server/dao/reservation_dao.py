@@ -19,15 +19,17 @@ _RESERVATION_SELECT = (
 
 
 def _now() -> datetime:
+    """MySQL DATETIME과 비교할 수 있도록 현재 한국 시각을 초 단위의 시간대 정보 없는 값으로 반환한다."""
     return datetime.now(_KST).replace(tzinfo=None, microsecond=0)
 
 
 def _unavailable() -> ApiError:
+    """예약할 수 없는 시간대에 사용하는 409 SLOT_UNAVAILABLE 오류를 만든다."""
     return ApiError("SLOT_UNAVAILABLE", "이 시간대는 예약할 수 없습니다.", 409)
 
 
 def _lock_member(cur, member_id: int) -> None:
-    # 탈퇴와 같은 회원 행을 먼저 잠가, 탈퇴가 끝난 계정에 예약이 생기지 않게 한다.
+    """회원탈퇴와 같은 회원 행을 먼저 잠그고 계정이 활성 상태인지 확인한다."""
     cur.execute("SELECT account_status FROM member WHERE member_id = %s FOR UPDATE", (member_id,))
     member = cur.fetchone()
     if member is None or member["account_status"] != "ACTIVE":
@@ -35,6 +37,7 @@ def _lock_member(cur, member_id: int) -> None:
 
 
 def _lock_reservation(cur, reservation: dict) -> Reservation:
+    """회원 행에 이어 예약 행을 잠그고 예약의 존재와 소유권을 다시 확인한다."""
     _lock_member(cur, reservation["member_id"])
     cur.execute(
         "SELECT reservation_id, member_id, slot_id, status FROM reservation "
@@ -50,6 +53,7 @@ def _lock_reservation(cur, reservation: dict) -> Reservation:
 
 
 def _lock_slot(cur, slot_id: int) -> TimeSlot | None:
+    """시간대 행을 FOR UPDATE로 조회하고 해당 행이 없으면 None을 반환한다."""
     cur.execute(
         "SELECT slot_id, doctor_id, start_at, end_at, status "
         "FROM time_slot WHERE slot_id = %s FOR UPDATE",
@@ -59,11 +63,13 @@ def _lock_slot(cur, slot_id: int) -> TimeSlot | None:
 
 
 def _require_mutable(reservation: Reservation, slot: TimeSlot, now: datetime) -> None:
+    """예약이 확정 상태이고 시작 시각 전인지 확인한다. 위반하면 400을 발생시킨다."""
     if reservation.status != "CONFIRMED" or slot.start_at <= now:
         raise ApiError("INVALID_INPUT", "취소되었거나 이미 시작한 예약입니다.", 400)
 
 
 def _require_expected_times(slot: TimeSlot, expected_times: tuple[str, str] | None) -> None:
+    """확인 시각이 주어지면 잠근 시간대와 비교하고, 달라졌으면 409를 발생시킨다."""
     if expected_times is None:
         return
     actual_times = (slot.start_at.isoformat(timespec="seconds"), slot.end_at.isoformat(timespec="seconds"))
@@ -72,6 +78,7 @@ def _require_expected_times(slot: TimeSlot, expected_times: tuple[str, str] | No
 
 
 def _set_slot_status(cur, slot_id: int, status: str) -> None:
+    """현재 트랜잭션에서 지정한 시간대의 상태를 갱신한다."""
     cur.execute("UPDATE time_slot SET status = %s WHERE slot_id = %s", (status, slot_id))
 
 
