@@ -28,4 +28,16 @@
     <string name="member_withdraw_message">탈퇴하면 확정된 예약이 모두 취소되고 다시 로그인할 수 없습니다. 비밀번호를 입력하세요.</string>
     <string name="member_withdraw_confirm">탈퇴</string>
     <string name="member_withdraw_done">탈퇴되었습니다.</string>
+    <string name="member_subtitle_login">진료 예약을 시작하려면 로그인하세요.</string>
+    <string name="member_subtitle_sign_up">아이디와 비밀번호만 있으면 가입할 수 있어요.</string>
+
+    <string name="main_greeting">무엇을 도와드릴까요?</string>
+    <string name="main_role_user">일반 사용자로 로그인했어요</string>
+    <string name="main_role_doctor">의료진으로 로그인했어요</string>
+    <string name="main_role_admin">관리자로 로그인했어요</string>
+    <string name="menu_arrow" translatable="false">›</string>
+    <string name="menu_symptom_desc">증상을 말하면 알맞은 진료과를 추천해 드려요</string>
+    <string name="menu_schedule_desc">진료과·의료진별 예약 가능한 시간</string>
+    <string name="menu_reservation_desc">예약 확인·변경·취소</string>
+    <string name="menu_schedule_input_desc">진료 일정 등록·수정·삭제</string>
 </resources>

@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) -->
+<!-- 담당: 고영창 (공통) | 색 — 화면에서는 #RRGGBB 를 직접 쓰지 말고 이 이름만 쓴다 (공통 계약 13장) -->
 <resources>
-    <color name="primary">#1E6FB8</color>
-    <color name="primary_dark">#134C80</color>
-    <color name="accent">#2BA88F</color>
-    <color name="emergency">#C62828</color>
+    <!-- 주 색 (파랑) -->
+    <color name="primary">#3182F6</color>
+    <color name="primary_dark">#1B64DA</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#E8F3FF</color>
+    <color name="on_primary_container">#1B64DA</color>
+    <color name="accent">#00B39B</color>
+
+    <!-- 바탕·표면 -->
+    <color name="background">#F2F4F6</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F9FAFB</color>
+    <color name="divider">#E5E8EB</color>
+    <color name="outline">#D1D6DB</color>
+
+    <!-- 글자 -->
+    <color name="text_primary">#191F28</color>
+    <color name="text_secondary">#4E5968</color>
+    <color name="text_tertiary">#8B95A1</color>
+    <color name="text_disabled">#B0B8C1</color>
+
+    <!-- 상태 -->
+    <color name="emergency">#F04452</color>
+    <color name="emergency_container">#FFEEEE</color>
+    <color name="success">#00A86B</color>
+    <color name="success_container">#E6F8F1</color>
+    <color name="warning">#FF9500</color>
+    <color name="warning_container">#FFF4E5</color>
 </resources>
