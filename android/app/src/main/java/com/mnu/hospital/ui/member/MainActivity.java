@@ -1,5 +1,5 @@
 // 담당: 고영창 ① | 로그인 후 메뉴 (공통 계약 13장)
-// 증상 입력 / 일정 조회 / 내 예약 / (DOCTOR·ADMIN) 일정 입력 / 로그아웃
+// 증상 입력 / 일정 조회 / 내 예약 / (DOCTOR·ADMIN) 일정 입력 / 로그아웃 / 회원 탈퇴
 package com.mnu.hospital.ui.member;
 
 import android.content.Intent;
@@ -33,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
         Button reservation = findViewById(R.id.btnMenuReservation);
         Button scheduleInput = findViewById(R.id.btnMenuScheduleInput);
         Button logout = findViewById(R.id.btnMenuLogout);
+        Button withdraw = findViewById(R.id.btnMenuWithdraw);
 
         symptom.setOnClickListener(v -> startActivity(new Intent(this, SymptomInputView.class)));
         schedule.setOnClickListener(v -> startActivity(new Intent(this, ScheduleView.class)));
@@ -47,6 +48,7 @@ public class MainActivity extends AppCompatActivity {
             TokenStore.clear();
             openLogin();
         });
+        withdraw.setOnClickListener(v -> startActivity(MemberView.withdrawIntent(this)));
     }
 
     private void openLogin() {

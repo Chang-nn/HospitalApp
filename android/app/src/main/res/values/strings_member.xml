@@ -8,4 +8,24 @@
     <string name="menu_reservation">내 예약</string>
     <string name="menu_schedule_input">일정 입력</string>
     <string name="menu_logout">로그아웃</string>
+    <string name="menu_withdraw">회원 탈퇴</string>
+
+    <string name="member_title_login">로그인</string>
+    <string name="member_title_sign_up">회원가입</string>
+    <string name="member_hint_login_id">아이디 (영문·숫자·_ 4~20자)</string>
+    <string name="member_hint_password">비밀번호 (8~64자)</string>
+    <string name="member_hint_password_confirm">비밀번호 확인</string>
+    <string name="member_action_login">로그인</string>
+    <string name="member_action_sign_up">가입하기</string>
+    <string name="member_toggle_to_sign_up">계정이 없나요? 회원가입</string>
+    <string name="member_toggle_to_login">이미 계정이 있나요? 로그인</string>
+    <string name="member_error_empty">아이디와 비밀번호를 입력하세요.</string>
+    <string name="member_error_login_id">아이디는 영문·숫자·_ 4~20자로 입력하세요.</string>
+    <string name="member_error_password">비밀번호는 8~64자로 입력하세요.</string>
+    <string name="member_error_password_confirm">비밀번호가 서로 다릅니다.</string>
+    <string name="member_sign_up_done">가입되었습니다. 로그인하세요.</string>
+    <string name="member_withdraw_title">회원 탈퇴</string>
+    <string name="member_withdraw_message">탈퇴하면 확정된 예약이 모두 취소되고 다시 로그인할 수 없습니다. 비밀번호를 입력하세요.</string>
+    <string name="member_withdraw_confirm">탈퇴</string>
+    <string name="member_withdraw_done">탈퇴되었습니다.</string>
 </resources>
