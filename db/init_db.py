@@ -35,6 +35,7 @@ def _read_sql(name: str) -> list[str]:
 
 
 def _slot_rows(doctor_ids: list[int], today: date) -> list[tuple]:
+    """의료진마다 오늘부터 SLOT_DAYS일(평일만) 09:00~12:00, 30분 단위 시간대 행을 만든다."""
     rows = []
     for offset in range(SLOT_DAYS):
         day = today + timedelta(days=offset)
@@ -86,6 +87,7 @@ def reset_database(params: dict, today: date | None = None) -> None:
 
 
 def main() -> int:
+    """명령줄 인자를 읽어 DB를 초기화한다. --reset 이 없으면 도움말만 보여 주고 1을 돌려준다."""
     parser = argparse.ArgumentParser(description="DB 초기화")
     parser.add_argument("--reset", action="store_true", help="테이블을 지우고 다시 만든다 (필수)")
     parser.add_argument("--db", help="DB 이름 (기본: .env의 DB_NAME)")

@@ -10,8 +10,10 @@ import bcrypt
 
 
 class _FromRow:
+    """DB 행(dict)을 Entity로 바꾸는 from_row()를 제공한다."""
     @classmethod
     def from_row(cls, row: dict | None):
+        """행의 키 중 이 클래스 필드와 같은 이름만 골라 객체를 만든다. 행이 None이면 None."""
         if row is None:
             return None
         return cls(**{f.name: row.get(f.name) for f in fields(cls)})
@@ -19,6 +21,7 @@ class _FromRow:
 
 @dataclass
 class Member(_FromRow):
+    """회원 (비밀번호는 bcrypt 해시만 보관)."""
     member_id: int | None
     login_id: str
     password_hash: str
@@ -34,20 +37,24 @@ class Member(_FromRow):
                    role=role, account_status="ACTIVE")
 
     def authenticate(self, password: str) -> bool:
+        """입력한 비밀번호가 저장된 해시와 맞으면 True."""
         return bcrypt.checkpw(password.encode("utf-8"), self.password_hash.encode("ascii"))
 
     def withdraw(self) -> None:
+        """계정 상태를 WITHDRAWN으로 바꾼다 (DB 반영은 MemberDao.mark_withdrawn)."""
         self.account_status = "WITHDRAWN"
 
 
 @dataclass
 class Department(_FromRow):
+    """진료과."""
     department_id: int
     name: str
 
 
 @dataclass
 class Doctor(_FromRow):
+    """의료진. 의료진 계정이면 member_id가 연결된다."""
     doctor_id: int
     name: str
     department_id: int
@@ -57,6 +64,7 @@ class Doctor(_FromRow):
 
 @dataclass
 class TimeSlot(_FromRow):
+    """의료진 진료 시간대 (30분 등). status는 AVAILABLE 또는 BOOKED."""
     slot_id: int | None
     doctor_id: int
     start_at: datetime
@@ -95,6 +103,7 @@ class AnalysisResult:
 
 @dataclass
 class Reservation(_FromRow):
+    """예약. status는 CONFIRMED 또는 CANCELED."""
     reservation_id: int | None
     member_id: int
     slot_id: int

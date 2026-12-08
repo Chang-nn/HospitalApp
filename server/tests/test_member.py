@@ -7,16 +7,19 @@ PASSWORD = "Mnu-test-2026"  # docs/시험계정.md
 
 
 def _error(resp, status, code):
+    """응답의 상태 코드와 오류 코드를 확인한다."""
     assert resp.status_code == status, resp.get_data(as_text=True)
     assert resp.get_json()["error"]["code"] == code
 
 
 def _login(client, login_id, password=PASSWORD):
+    """로그인 요청을 보낸다."""
     return client.post("/api/auth/login", json={"loginId": login_id, "password": password})
 
 
 # ---------- 가입 ----------
 def test_sign_up_then_login(client, sql):
+    """가입한 계정으로 로그인하면 토큰과 USER 역할을 받는지 확인한다."""
     resp = client.post("/api/members", json={"loginId": "new_user1", "password": "abcd1234"})
     assert resp.status_code == 201 and resp.get_json() == {"success": True}
 
@@ -29,6 +32,7 @@ def test_sign_up_then_login(client, sql):
 
 
 def test_sign_up_duplicate_login_id(client):
+    """이미 있는 아이디로 가입하면 409인지 확인한다."""
     _error(client.post("/api/members", json={"loginId": "user01", "password": "abcd1234"}), 409, "DUPLICATE_LOGIN_ID")
 
 
@@ -44,21 +48,25 @@ def test_sign_up_duplicate_login_id(client):
     (1234, "abcd1234"),             # 문자열 아님
 ])
 def test_sign_up_invalid_input(client, sql, login_id, password):
+    """아이디·비밀번호 규칙에 맞지 않으면 400인지 확인한다."""
     _error(client.post("/api/members", json={"loginId": login_id, "password": password}), 400, "INVALID_INPUT")
     assert sql("SELECT COUNT(*) AS n FROM member")[0]["n"] == 6
 
 
 def test_sign_up_boundaries_ok(client):
+    """아이디 4·20자, 비밀번호 8·64자 경계값은 가입되는지 확인한다."""
     assert client.post("/api/members", json={"loginId": "a_b1", "password": "x" * 8}).status_code == 201
     assert client.post("/api/members", json={"loginId": "z" * 20, "password": "y" * 64}).status_code == 201
 
 
 def test_sign_up_without_json_body(client):
+    """JSON 본문 없이 가입하면 400인지 확인한다."""
     _error(client.post("/api/members", data="x", content_type="text/plain"), 400, "INVALID_INPUT")
 
 
 # ---------- 로그인 ----------
 def test_login_user(client, app):
+    """일반 사용자 로그인 응답 형식을 확인한다 (doctorId는 null)."""
     resp = _login(client, "user01")
     assert resp.status_code == 200
     body = resp.get_json()
@@ -70,16 +78,19 @@ def test_login_user(client, app):
 
 
 def test_login_doctor_has_doctor_id(client):
+    """의료진 로그인에는 doctorId가 들어가는지 확인한다."""
     body = _login(client, "doctor02").get_json()
     assert body["role"] == "DOCTOR" and body["doctorId"] == 2
 
 
 def test_login_admin(client):
+    """관리자 로그인 역할을 확인한다."""
     body = _login(client, "admin01").get_json()
     assert body["role"] == "ADMIN" and body["doctorId"] is None
 
 
 def test_login_wrong_password_and_unknown_id_same_error(client):
+    """틀린 비밀번호와 없는 아이디가 같은 오류(401)인지 확인한다."""
     wrong = _login(client, "user01", "wrong-password")
     unknown = _login(client, "no_such_user", PASSWORD)
     _error(wrong, 401, "UNAUTHORIZED")
@@ -88,30 +99,36 @@ def test_login_wrong_password_and_unknown_id_same_error(client):
 
 
 def test_login_withdrawn_account(client):
+    """탈퇴 계정으로 로그인하면 409인지 확인한다."""
     _error(_login(client, "withdrawn01"), 409, "ACCOUNT_NOT_ACTIVE")
 
 
 def test_login_withdrawn_account_wrong_password_is_401(client):
+    """탈퇴 계정이라도 비밀번호가 틀리면 401인지 확인한다 (탈퇴 여부를 드러내지 않음)."""
     _error(_login(client, "withdrawn01", "wrong-password"), 401, "UNAUTHORIZED")
 
 
 @pytest.mark.parametrize("body", [{}, {"loginId": "user01"}, {"password": PASSWORD}, {"loginId": "", "password": ""}])
 def test_login_missing_fields(client, body):
+    """아이디나 비밀번호가 없으면 400인지 확인한다."""
     _error(client.post("/api/auth/login", json=body), 400, "INVALID_INPUT")
 
 
 # ---------- 탈퇴 ----------
 def test_withdraw_needs_token(client):
+    """토큰 없이 탈퇴하면 401인지 확인한다."""
     _error(client.post("/api/members/me/withdraw", json={"confirmPassword": PASSWORD}), 401, "UNAUTHORIZED")
 
 
 def test_withdraw_wrong_password(client, login, sql):
+    """탈퇴 비밀번호가 틀리면 401이고 계정이 그대로인지 확인한다."""
     resp = client.post("/api/members/me/withdraw", json={"confirmPassword": "wrong-password"}, headers=login(client, "user01"))
     _error(resp, 401, "UNAUTHORIZED")
     assert sql("SELECT account_status FROM member WHERE login_id = 'user01'")[0]["account_status"] == "ACTIVE"
 
 
 def test_withdraw_missing_password(client, login):
+    """탈퇴 비밀번호가 없으면 400인지 확인한다."""
     _error(client.post("/api/members/me/withdraw", json={}, headers=login(client, "user01")), 400, "INVALID_INPUT")
 
 
@@ -138,4 +155,5 @@ def test_withdraw_cancels_confirmed_reservations(client, login, sql):
 
 
 def test_withdrawn_login_id_cannot_be_reused(client):
+    """탈퇴한 아이디로 다시 가입할 수 없는지 확인한다."""
     _error(client.post("/api/members", json={"loginId": "withdrawn01", "password": "abcd1234"}), 409, "DUPLICATE_LOGIN_ID")

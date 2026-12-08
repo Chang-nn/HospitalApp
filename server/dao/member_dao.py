@@ -8,14 +8,17 @@ _MEMBER_COLUMNS = "member_id, login_id, password_hash, role, account_status, cre
 
 
 class MemberDao:
+    """회원 테이블 조회·저장."""
     @staticmethod
     def find_by_login_id(login_id: str) -> Member | None:
+        """아이디로 회원을 찾는다. 없으면 None."""
         with transaction() as cur:
             cur.execute(f"SELECT {_MEMBER_COLUMNS} FROM member WHERE login_id = %s", (login_id,))
             return Member.from_row(cur.fetchone())
 
     @staticmethod
     def find_by_id(member_id: int) -> Member | None:
+        """회원 번호로 회원을 찾는다. 없으면 None."""
         with transaction() as cur:
             cur.execute(f"SELECT {_MEMBER_COLUMNS} FROM member WHERE member_id = %s", (member_id,))
             return Member.from_row(cur.fetchone())
