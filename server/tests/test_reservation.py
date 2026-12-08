@@ -2,7 +2,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from threading import Barrier
-from urllib.parse import unquote
 
 import pytest
 
@@ -59,8 +58,13 @@ def test_confirm_and_list_only_my_reservations(client, login, slots):
     slot_id, _, _ = slots
     mine = login(client, "user01")
     other = login(client, "user02")
-    available = _availability(client, mine, slot_id)
-    assert available.status_code == 200 and available.get_json() == {"available": True}
+    response = _availability(client, mine, slot_id)
+    assert response.status_code == 200
+    available = response.get_json()
+    assert set(available) == {
+        "available", "slotId", "doctorId", "doctorName", "departmentName", "startAt", "endAt",
+    }
+    assert available["available"] is True and available["slotId"] == slot_id
 
     reservation = _create(client, mine, slot_id, memberId=2)
     assert set(reservation) == {
@@ -68,11 +72,9 @@ def test_confirm_and_list_only_my_reservations(client, login, slots):
         "departmentName", "startAt", "endAt", "status",
     }
     assert reservation["slotId"] == slot_id and reservation["status"] == "CONFIRMED"
-    assert unquote(available.headers["X-Slot-Doctor"]) == reservation["doctorName"]
-    assert unquote(available.headers["X-Slot-Department"]) == reservation["departmentName"]
-    assert available.headers["X-Slot-Start-At"] == reservation["startAt"]
-    assert available.headers["X-Slot-End-At"] == reservation["endAt"]
-    assert _availability(client, mine, slot_id).get_json() == {"available": False}
+    for key in ("slotId", "doctorId", "doctorName", "departmentName", "startAt", "endAt"):
+        assert available[key] == reservation[key]
+    assert _availability(client, mine, slot_id).get_json() == {**available, "available": False}
     _error(_post(client, other, slot_id), 409, "SLOT_UNAVAILABLE")
     assert client.get("/api/reservations/me", headers=mine).get_json() == [reservation]
     assert client.get("/api/reservations/me", headers=other).get_json() == []
@@ -86,7 +88,7 @@ def test_invalid_missing_and_past_slot(client, login, sql, slots):
         "WHERE slot_id = %s",
         (slot_id,),
     )
-    assert _availability(client, headers, slot_id).get_json() == {"available": False}
+    assert _availability(client, headers, slot_id).get_json()["available"] is False
     _error(_post(client, headers, slot_id), 409, "SLOT_UNAVAILABLE")
     _error(_availability(client, headers, 999999), 404, "NOT_FOUND")
     _error(_post(client, headers, 999999), 404, "NOT_FOUND")
@@ -125,12 +127,12 @@ def test_change_slots_cancel_and_sort_reservations(client, login, sql, slots):
     _error(client.put(path, json={"slotId": 999999}, headers=headers), 404, "NOT_FOUND")
     response = client.put(path, json={"slotId": next_slot}, headers=headers)
     assert response.status_code == 200 and response.get_json()["slotId"] == next_slot
-    assert _availability(client, headers, slot_id).get_json() == {"available": True}
-    assert _availability(client, headers, next_slot).get_json() == {"available": False}
+    assert _availability(client, headers, slot_id).get_json()["available"] is True
+    assert _availability(client, headers, next_slot).get_json()["available"] is False
 
     response = client.post(path + "/cancel", headers=headers)
     assert response.status_code == 200 and response.get_json() == {"success": True}
-    assert _availability(client, headers, next_slot).get_json() == {"available": True}
+    assert _availability(client, headers, next_slot).get_json()["available"] is True
     canceled = sql("SELECT canceled_at FROM reservation WHERE reservation_id = %s", (reservation["reservationId"],))
     assert canceled[0]["canceled_at"] is not None
     _error(client.post(path + "/cancel", headers=headers), 400, "INVALID_INPUT")
@@ -157,29 +159,26 @@ def test_started_reservation_cannot_be_changed_or_canceled(client, login, sql, s
     _error(client.post(path + "/cancel", headers=headers), 400, "INVALID_INPUT")
 
 
-def _slot_times(start_at, end_at):
-    return {"X-Slot-Start-At": start_at, "X-Slot-End-At": end_at}
-
-
 def test_confirm_checks_that_the_displayed_time_is_still_current(client, login, sql, slots):
     slot_id, _, _ = slots
     auth = login(client, "user01")
-    before = _availability(client, auth, slot_id)
-    start = before.headers["X-Slot-Start-At"]
-    end = before.headers["X-Slot-End-At"]
-    _error(_post(client, {**auth, "X-Slot-Start-At": start}, slot_id), 400, "INVALID_INPUT")
-    _error(_post(client, {**auth, **_slot_times("invalid", end)}, slot_id), 400, "INVALID_INPUT")
+    before = _availability(client, auth, slot_id).get_json()
+    start = before["startAt"]
+    end = before["endAt"]
+    _error(_post(client, auth, slot_id, startAt=start), 400, "INVALID_INPUT")
+    for invalid in ("invalid", True, 123, None, start + "+09:00"):
+        _error(_post(client, auth, slot_id, startAt=invalid, endAt=end), 400, "INVALID_INPUT")
+    _error(_post(client, auth, slot_id, startAt=None, endAt=None), 400, "INVALID_INPUT")
 
     sql("UPDATE time_slot SET start_at = start_at + INTERVAL 5 MINUTE WHERE slot_id = %s", (slot_id,))
-    response = _post(client, {**auth, **_slot_times(start, end)}, slot_id)
+    response = _post(client, auth, slot_id, startAt=start, endAt=end)
     _error(response, 409, "SLOT_UNAVAILABLE")
     assert "변경" in response.get_json()["error"]["message"]
     assert client.get("/api/reservations/me", headers=auth).get_json() == []
-    refreshed = _availability(client, auth, slot_id)
-    assert refreshed.get_json() == {"available": True}
-    refreshed_start = refreshed.headers["X-Slot-Start-At"]
-    created = _create(client, {**auth, **_slot_times(refreshed_start, refreshed.headers["X-Slot-End-At"])}, slot_id)
-    assert created["startAt"] == refreshed_start != start
+    refreshed = _availability(client, auth, slot_id).get_json()
+    assert refreshed["available"] is True
+    created = _create(client, auth, slot_id, startAt=refreshed["startAt"], endAt=refreshed["endAt"])
+    assert created["startAt"] == refreshed["startAt"] != start
 
 
 def test_change_checks_that_the_selected_time_is_still_current(client, login, sql, slots):
@@ -191,18 +190,19 @@ def test_change_checks_that_the_selected_time_is_still_current(client, login, sq
     selected = next(option for option in options if option["slotId"] == target)
 
     sql("UPDATE time_slot SET end_at = end_at - INTERVAL 5 MINUTE WHERE slot_id = %s", (target,))
-    before = {**auth, **_slot_times(selected["startAt"], selected["endAt"])}
-    _error(client.put(path, json={"slotId": target}, headers=before), 409, "SLOT_UNAVAILABLE")
+    before = {"slotId": target, "startAt": selected["startAt"], "endAt": selected["endAt"]}
+    _error(client.put(path, json={"slotId": target, "endAt": selected["endAt"]}, headers=auth),
+           400, "INVALID_INPUT")
+    _error(client.put(path, json=before, headers=auth), 409, "SLOT_UNAVAILABLE")
     assert client.get("/api/reservations/me", headers=auth).get_json() == [reservation]
-    assert _availability(client, auth, slot_id).get_json() == {"available": False}
+    assert _availability(client, auth, slot_id).get_json()["available"] is False
 
-    refreshed = _availability(client, auth, target)
-    assert refreshed.get_json() == {"available": True}
-    refreshed_end = refreshed.headers["X-Slot-End-At"]
-    after = {**auth, **_slot_times(refreshed.headers["X-Slot-Start-At"], refreshed_end)}
-    response = client.put(path, json={"slotId": target}, headers=after)
-    assert response.status_code == 200 and response.get_json()["endAt"] == refreshed_end
-    assert _availability(client, auth, slot_id).get_json() == {"available": True}
+    refreshed = _availability(client, auth, target).get_json()
+    assert refreshed["available"] is True
+    after = {"slotId": target, "startAt": refreshed["startAt"], "endAt": refreshed["endAt"]}
+    response = client.put(path, json=after, headers=auth)
+    assert response.status_code == 200 and response.get_json()["endAt"] == refreshed["endAt"]
+    assert _availability(client, auth, slot_id).get_json()["available"] is True
 
 
 def test_concurrent_confirm_creates_exactly_one_reservation(app, client, login, sql, slots):

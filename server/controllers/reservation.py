@@ -1,8 +1,6 @@
 """담당: 이동은 ④ | 예약 관리 API (공통 계약 9장 ④)."""
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
-
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
 from auth.auth_service import AuthService
@@ -15,6 +13,7 @@ from errors import ApiError, json_body
 
 bp = Blueprint("reservation", __name__)
 _KST = timezone(timedelta(hours=9))
+_MISSING = object()
 
 
 def _slot_id(value) -> int:
@@ -23,15 +22,17 @@ def _slot_id(value) -> int:
     return value
 
 
-def _expected_times(start_at: str | None, end_at: str | None) -> tuple[str, str] | None:
-    if start_at is None and end_at is None:
+def _expected_times(start_at, end_at) -> tuple[str, str] | None:
+    if start_at is _MISSING and end_at is _MISSING:
         return None
-    if not start_at or not end_at:
+    if start_at is _MISSING or end_at is _MISSING:
         raise ApiError("INVALID_INPUT", "확인한 시작 시각과 종료 시각을 함께 보내 주세요.", 400)
     try:
-        if any(iso(datetime.fromisoformat(value)) != value for value in (start_at, end_at)):
-            raise ValueError
-    except ValueError as error:
+        for value in (start_at, end_at):
+            parsed = datetime.fromisoformat(value)
+            if parsed.tzinfo is not None or iso(parsed) != value:
+                raise ValueError
+    except (TypeError, ValueError) as error:
         raise ApiError("INVALID_INPUT", "시간대의 날짜와 시각 형식이 올바르지 않습니다.", 400) from error
     return start_at, end_at
 
@@ -65,11 +66,16 @@ class ReservationController:
         slot = _find_slot(slot_id)
         return {
             "available": ReservationDao.is_slot_available(slot_id),
-            "slot": slot,
+            "slotId": slot.slot_id,
+            "doctorId": slot.doctor_id,
+            "doctorName": slot.doctor_name,
+            "departmentName": slot.department_name,
+            "startAt": iso(slot.start_at),
+            "endAt": iso(slot.end_at),
         }
 
     @staticmethod
-    def confirm_reservation(slot_id, start_at: str | None = None, end_at: str | None = None) -> dict:
+    def confirm_reservation(slot_id, start_at=_MISSING, end_at=_MISSING) -> dict:
         member_id = AuthService.current_member_id()
         slot_id = _slot_id(slot_id)
         _find_slot(slot_id)
@@ -91,7 +97,7 @@ class ReservationController:
 
     @staticmethod
     def change_reservation(
-        reservation_id: int, new_slot_id, start_at: str | None = None, end_at: str | None = None,
+        reservation_id: int, new_slot_id, start_at=_MISSING, end_at=_MISSING,
     ) -> dict:
         reservation = _own_reservation(reservation_id)
         expected_times = _expected_times(start_at, end_at)
@@ -105,15 +111,7 @@ class ReservationController:
 @bp.get("/slots/<int:slot_id>/availability")
 @jwt_required()
 def _route_check_availability(slot_id: int):
-    result = ReservationController.check_availability(slot_id)
-    slot = result["slot"]
-    response = jsonify({"available": result["available"]})
-    # slotId만 받은 앱이 확정 전에 보여 줄 정보. 계약의 JSON 본문은 그대로 보낸다.
-    response.headers["X-Slot-Doctor"] = quote(slot.doctor_name, safe="")
-    response.headers["X-Slot-Department"] = quote(slot.department_name, safe="")
-    response.headers["X-Slot-Start-At"] = iso(slot.start_at)
-    response.headers["X-Slot-End-At"] = iso(slot.end_at)
-    return response
+    return jsonify(ReservationController.check_availability(slot_id))
 
 
 @bp.post("/reservations")
@@ -121,7 +119,7 @@ def _route_check_availability(slot_id: int):
 def _route_confirm_reservation():
     body = json_body()
     return jsonify(ReservationController.confirm_reservation(
-        body.get("slotId"), request.headers.get("X-Slot-Start-At"), request.headers.get("X-Slot-End-At"),
+        body.get("slotId"), body.get("startAt", _MISSING), body.get("endAt", _MISSING),
     )), 201
 
 
@@ -142,7 +140,7 @@ def _route_get_changeable_slots(reservation_id: int):
 def _route_change_reservation(reservation_id: int):
     body = json_body()
     return jsonify(ReservationController.change_reservation(
-        reservation_id, body.get("slotId"), request.headers.get("X-Slot-Start-At"), request.headers.get("X-Slot-End-At"),
+        reservation_id, body.get("slotId"), body.get("startAt", _MISSING), body.get("endAt", _MISSING),
     ))
 
 
