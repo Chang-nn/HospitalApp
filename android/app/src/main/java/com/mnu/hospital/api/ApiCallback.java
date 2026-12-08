@@ -3,6 +3,7 @@
 // - 401: 저장된 로그인 정보를 지우고 로그인 화면으로
 // - 그 밖의 오류: onError(error) — 기본은 서버 message 를 Toast 로 보여 준다 (필요하면 재정의)
 // - 연결 실패: "서버에 연결할 수 없습니다."
+// - onComplete(): 결과와 상관없이 응답이 오면 먼저 불린다 (로딩 표시 끄기 등, 필요하면 재정의)
 //
 // 사용법:
 //   api.getDepartments().enqueue(new ApiCallback<List<DepartmentDto>>(this) {
@@ -31,6 +32,9 @@ public abstract class ApiCallback<T> implements Callback<T> {
 
     public abstract void onSuccess(T body);
 
+    public void onComplete() {
+    }
+
     public void onError(ErrorResponse.Error error) {
         Toast.makeText(activity, error.message, Toast.LENGTH_SHORT).show();
     }
@@ -40,6 +44,7 @@ public abstract class ApiCallback<T> implements Callback<T> {
         if (activity.isFinishing()) {
             return;
         }
+        onComplete();
         if (response.isSuccessful()) {
             onSuccess(response.body());
         } else if (response.code() == 401 && TokenStore.isLoggedIn()) {
@@ -58,6 +63,7 @@ public abstract class ApiCallback<T> implements Callback<T> {
         if (activity.isFinishing()) {
             return;
         }
+        onComplete();
         Toast.makeText(activity, R.string.error_network, Toast.LENGTH_SHORT).show();
     }
 }
