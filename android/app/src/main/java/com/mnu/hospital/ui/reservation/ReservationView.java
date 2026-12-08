@@ -36,6 +36,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/** 일정에서 슬롯을 받으면 확정 화면을, 메뉴에서 진입하면 본인 예약 목록을 보여 준다. */
 public class ReservationView extends AppCompatActivity {
     private static final ZoneId HOSPITAL_ZONE = ZoneId.of("Asia/Seoul");
     private static final String SELECTED_ID = "selectedReservationId";
@@ -140,6 +141,7 @@ public class ReservationView extends AppCompatActivity {
         }, this::showLoadError);
     }
 
+    /** 화면에 표시했던 시각을 함께 보내고 충돌이 발생하면 이전 화면으로 돌아간다. */
     private void confirmFinal(long slotId, String startAt, String endAt) {
         confirm(R.string.reservation_confirm_question, R.string.reservation_confirm_button, () ->
                 request(api.confirmReservation(new ReservationApi.SlotRequest(slotId, startAt, endAt)),
@@ -351,6 +353,7 @@ public class ReservationView extends AppCompatActivity {
         retry.setEnabled(!loading);
     }
 
+    /** 화면이 떠 있는 동안 현재 요청의 결과만 반영하고 공통 오류 처리를 적용한다. */
     private <T> void request(Call<T> call, Consumer<T> success, Consumer<ErrorResponse.Error> error) {
         if (pending != null) {
             return;
