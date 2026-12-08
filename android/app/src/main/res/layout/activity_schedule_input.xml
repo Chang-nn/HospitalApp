@@ -1,21 +1,251 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 박세진 ⑤ | ScheduleInputView 화면 — 빈 자리 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 담당: 박세진 ⑤ | 의료진 일정 입력 화면 -->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:background="@color/background"
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/title_schedule_input"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/placeholder_not_ready" />
+        <LinearLayout
+            style="@style/Widget.Hospital.Screen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 화면 제목 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/schedule_input_heading"
+                android:textAppearance="@style/TextAppearance.Hospital.Headline" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginBottom="@dimen/space_xl"
+                android:text="@string/schedule_input_description"
+                android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
+
+            <!-- 관리자 전용 의료진 선택 영역 -->
+            <LinearLayout
+                android:id="@+id/layoutScheduleAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_l"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutScheduleDoctorId"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/schedule_input_doctor_id">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editScheduleDoctorId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLines="1" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Button
+                    android:id="@+id/btnScheduleDoctorSearch"
+                    style="@style/Widget.Hospital.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="@string/schedule_input_doctor_search" />
+
+            </LinearLayout>
+
+            <!-- 일정 등록 및 수정 카드 -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:id="@+id/textScheduleFormTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/schedule_input_create_title"
+                        android:textAppearance="@style/TextAppearance.Hospital.Title" />
+
+                    <!-- 진료 날짜 -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_l"
+                        android:text="@string/schedule_input_date"
+                        android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
+
+                    <Button
+                        android:id="@+id/btnScheduleDate"
+                        style="@style/Widget.Hospital.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:text="@string/schedule_input_select_date" />
+
+                    <!-- 시작 및 종료 시간 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/schedule_input_start_time"
+                                android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
+
+                            <Button
+                                android:id="@+id/btnScheduleStartTime"
+                                style="@style/Widget.Hospital.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_xs"
+                                android:text="@string/schedule_input_select_time" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/space_s"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/schedule_input_end_time"
+                                android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
+
+                            <Button
+                                android:id="@+id/btnScheduleEndTime"
+                                style="@style/Widget.Hospital.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_xs"
+                                android:text="@string/schedule_input_select_time" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <!-- 일정 등록 안내 -->
+                    <LinearLayout
+                        style="@style/Widget.Hospital.InfoBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/schedule_input_guide"
+                            android:textAppearance="@style/TextAppearance.Hospital.Caption" />
+
+                    </LinearLayout>
+
+                    <!-- 일정 추가 및 수정 실행 -->
+                    <Button
+                        android:id="@+id/btnScheduleApply"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_l"
+                        android:text="@string/schedule_input_add" />
+
+                    <Button
+                        android:id="@+id/btnScheduleCancelEdit"
+                        style="@style/Widget.Hospital.Button.Text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/schedule_input_cancel_edit"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 기존 일정 목록 제목 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/schedule_input_list_title"
+                    android:textAppearance="@style/TextAppearance.Hospital.Title" />
+
+                <Button
+                    android:id="@+id/btnScheduleRefresh"
+                    style="@style/Widget.Hospital.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/schedule_input_refresh" />
+
+            </LinearLayout>
+
+            <!-- 로딩 표시 -->
+            <ProgressBar
+                android:id="@+id/progressScheduleInput"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_m"
+                android:visibility="gone" />
+
+            <!-- 일정이 없을 때 표시 -->
+            <TextView
+                android:id="@+id/textScheduleEmpty"
+                style="@style/Widget.Hospital.EmptyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/schedule_input_empty"
+                android:visibility="gone" />
+
+            <!-- 의료진 일정 목록 -->
+            <LinearLayout
+                android:id="@+id/recyclerScheduleSlots"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
 </LinearLayout>

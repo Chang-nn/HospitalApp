@@ -5,6 +5,10 @@
 - 날짜 및 시간 입력값 검사
 - 시간 중복 및 예약 보호 시험
 - 데이터베이스 반영 여부 확인
+
+pytest fixture: client는 API 시험 클라이언트, login은 인증 헤더 생성,
+sql은 시험 데이터베이스 조회 및 변경에 사용한다.
+매개변수화된 시험은 입력 조건별로 독립적인 사례를 구성한다.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -16,6 +20,7 @@ BASE_URL = "/api/doctors"
 
 
 def _url(doctor_id=1):
+    """의료진 번호를 받아 일정 관리 API 경로를 반환한다."""
     return f"{BASE_URL}/{doctor_id}/slots"
 
 
@@ -33,6 +38,7 @@ def _at(hour, minute=0, day=None):
 
 
 def _create_body(start=None, end=None):
+    """시작 및 종료 시간을 포함한 등록 요청 본문을 생성한다."""
     return {
         "action": "CREATE",
         "slot": {
@@ -43,6 +49,7 @@ def _create_body(start=None, end=None):
 
 
 def _update_body(slot_id, start=None, end=None):
+    """일정 번호와 변경 시간을 포함한 수정 요청 본문을 생성한다."""
     return {
         "action": "UPDATE",
         "slot": {
@@ -54,6 +61,7 @@ def _update_body(slot_id, start=None, end=None):
 
 
 def _delete_body(slot_id):
+    """일정 번호를 포함한 삭제 요청 본문을 생성한다."""
     return {
         "action": "DELETE",
         "slot": {"slotId": slot_id},
@@ -73,6 +81,7 @@ def _assert_error(response, status, code):
 
 
 def _assert_success(response):
+    """HTTP 200 및 성공 응답 JSON을 검증한다."""
     assert response.status_code == 200
     assert response.get_json() == {"success": True}
 
@@ -143,12 +152,14 @@ def _insert_reservation(sql, slot_id, status):
 # ==========================================
 
 def test_get_without_token(client):
+    """인증 토큰 없는 조회 요청이 401로 거부되는지 확인한다."""
     response = client.get(_url())
 
     _assert_error(response, 401, "UNAUTHORIZED")
 
 
 def test_post_without_token(client):
+    """인증 토큰 없는 변경 요청이 401로 거부되는지 확인한다."""
     response = client.post(
         _url(),
         json=_create_body(),
@@ -158,6 +169,7 @@ def test_post_without_token(client):
 
 
 def test_doctor_get_own_slots(client, login):
+    """본인 일정 조회, DTO 구조, 날짜 범위 및 시간 정렬을 검증한다."""
     headers = login(client, "doctor01")
 
     response = client.get(
@@ -191,6 +203,7 @@ def test_doctor_get_own_slots(client, login):
 
 
 def test_doctor_get_other_slots(client, login):
+    """다른 의료진의 일정 조회가 403으로 차단되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.get(
@@ -202,6 +215,7 @@ def test_doctor_get_other_slots(client, login):
 
 
 def test_doctor_update_other_slots(client, login, sql):
+    """다른 의료진의 일정 수정이 403으로 차단되는지 확인한다."""
     headers = login(client, "doctor01")
 
     rows = sql(
@@ -224,6 +238,7 @@ def test_doctor_update_other_slots(client, login, sql):
 
 
 def test_user_get_slots_forbidden(client, login):
+    """일반 사용자의 일정 관리 조회가 403으로 차단되는지 확인한다."""
     headers = login(client, "user01")
 
     response = client.get(
@@ -235,6 +250,7 @@ def test_user_get_slots_forbidden(client, login):
 
 
 def test_user_create_slot_forbidden(client, login):
+    """일반 사용자의 일정 등록이 403으로 차단되는지 확인한다."""
     headers = login(client, "user01")
 
     response = client.post(
@@ -247,6 +263,7 @@ def test_user_create_slot_forbidden(client, login):
 
 
 def test_admin_get_slots(client, login):
+    """관리자가 지정된 의료진의 일정을 조회할 수 있는지 확인한다."""
     headers = login(client, "admin01")
 
     response = client.get(
@@ -263,6 +280,7 @@ def test_admin_get_slots(client, login):
 
 
 def test_admin_create_slot(client, login):
+    """관리자가 지정된 의료진의 일정을 등록할 수 있는지 확인한다."""
     headers = login(client, "admin01")
 
     response = client.post(
@@ -279,6 +297,7 @@ def test_admin_create_slot(client, login):
 # ==========================================
 
 def test_get_doctor_not_found(client, login):
+    """존재하지 않는 의료진 조회가 404로 응답하는지 확인한다."""
     headers = login(client, "admin01")
 
     response = client.get(
@@ -290,6 +309,7 @@ def test_get_doctor_not_found(client, login):
 
 
 def test_post_doctor_not_found(client, login):
+    """존재하지 않는 의료진 일정 변경이 404로 응답하는지 확인한다."""
     headers = login(client, "admin01")
 
     response = client.post(
@@ -302,6 +322,7 @@ def test_post_doctor_not_found(client, login):
 
 
 def test_update_other_doctor_slot_id(client, login, sql):
+    """본인 경로로 다른 의료진의 일정을 수정하면 404인지 확인한다."""
     headers = login(client, "doctor01")
 
     rows = sql(
@@ -323,6 +344,7 @@ def test_update_other_doctor_slot_id(client, login, sql):
 
 
 def test_update_slot_not_found(client, login):
+    """존재하지 않는 일정 수정이 404인지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -335,6 +357,7 @@ def test_update_slot_not_found(client, login):
 
 
 def test_delete_slot_not_found(client, login):
+    """존재하지 않는 일정 삭제가 404인지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -360,6 +383,7 @@ def test_delete_slot_not_found(client, login):
 def test_invalid_time_order(
     client, login, start_hour, end_hour
 ):
+    """시간 역전 및 동일 시간이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -375,6 +399,7 @@ def test_invalid_time_order(
 
 
 def test_different_dates(client, login):
+    """시작일과 종료일이 다르면 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -393,6 +418,7 @@ def test_different_dates(client, login):
 
 
 def test_duration_over_four_hours(client, login):
+    """4시간 1분 일정이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -408,6 +434,7 @@ def test_duration_over_four_hours(client, login):
 
 
 def test_duration_exactly_four_hours(client, login):
+    """정확히 4시간인 일정 등록이 허용되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -423,6 +450,7 @@ def test_duration_exactly_four_hours(client, login):
 
 
 def test_past_schedule(client, login):
+    """과거 일정 등록이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     yesterday = date.today() - timedelta(days=1)
@@ -440,6 +468,7 @@ def test_past_schedule(client, login):
 
 
 def test_invalid_datetime_format(client, login):
+    """잘못된 날짜시간 문자열이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -455,6 +484,7 @@ def test_invalid_datetime_format(client, login):
 
 
 def test_invalid_action(client, login):
+    """정의되지 않은 작업이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     body = _create_body()
@@ -483,6 +513,7 @@ def test_invalid_action(client, login):
 def test_missing_required_field(
     client, login, action, missing_field
 ):
+    """작업별 필수 항목 누락이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     body = {
@@ -506,6 +537,7 @@ def test_missing_required_field(
 
 
 def test_missing_action(client, login):
+    """작업 종류 누락이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     body = _create_body()
@@ -521,6 +553,7 @@ def test_missing_action(client, login):
 
 
 def test_missing_slot(client, login):
+    """일정 객체 누락이 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -533,6 +566,7 @@ def test_missing_slot(client, login):
 
 
 def test_invalid_slot_type(client, login):
+    """일정 객체가 배열이면 400으로 거부되는지 확인한다."""
     headers = login(client, "doctor01")
 
     response = client.post(
@@ -552,6 +586,7 @@ def test_invalid_slot_type(client, login):
 # ==========================================
 
 def test_create_slot_saved_to_db(client, login, sql):
+    """등록된 일정의 의료진 번호, 시간 및 AVAILABLE 상태를 DB에서 검증한다."""
     slot_id = _create_slot(client, login, sql)
 
     rows = sql(
@@ -575,6 +610,7 @@ def test_create_slot_saved_to_db(client, login, sql):
 # ==========================================
 
 def test_create_overlapping_slot(client, login, sql):
+    """부분적으로 겹치는 일정 등록이 409로 차단되는지 확인한다."""
     _create_slot(client, login, sql)
 
     headers = login(client, "doctor01")
@@ -594,6 +630,7 @@ def test_create_overlapping_slot(client, login, sql):
 
 
 def test_create_same_time_slot(client, login, sql):
+    """동일한 시간의 일정 등록이 409로 차단되는지 확인한다."""
     _create_slot(client, login, sql)
 
     headers = login(client, "doctor01")
@@ -625,6 +662,7 @@ def test_adjacent_slots_allowed(
     end_hour,
     end_minute,
 ):
+    """앞뒤 일정의 경계 시간이 일치하는 경우 등록이 허용되는지 확인한다."""
     _create_slot(client, login, sql)
 
     headers = login(client, "doctor01")
@@ -642,6 +680,7 @@ def test_adjacent_slots_allowed(
 
 
 def test_update_excludes_own_slot(client, login, sql):
+    """수정 대상 자체를 중복 검사에서 제외하고 DB에 변경 시간이 반영되는지 확인한다."""
     slot_id = _create_slot(client, login, sql)
 
     headers = login(client, "doctor01")
@@ -674,6 +713,7 @@ def test_update_excludes_own_slot(client, login, sql):
 def test_update_overlapping_other_slot(
     client, login, sql
 ):
+    """다른 일정과 겹치는 수정 요청이 409로 차단되는지 확인한다."""
     slot_id = _create_slot(client, login, sql)
 
     headers = login(client, "doctor01")
@@ -707,6 +747,7 @@ def test_update_overlapping_other_slot(
 def test_different_doctor_same_time(
     client, login, sql
 ):
+    """서로 다른 의료진의 동일 시간 일정 등록이 허용되는지 확인한다."""
     _create_slot(client, login, sql)
 
     headers = login(client, "doctor02")
@@ -731,6 +772,7 @@ def test_different_doctor_same_time(
 def test_reserved_slot_update_forbidden(
     client, login, sql, status
 ):
+    """확정 및 취소 예약 기록이 있는 일정의 수정 차단과 기존 시간 유지를 검증한다."""
     slot_id = _create_slot(client, login, sql)
 
     _insert_reservation(sql, slot_id, status)
@@ -762,6 +804,7 @@ def test_reserved_slot_update_forbidden(
 def test_reserved_slot_delete_forbidden(
     client, login, sql, status
 ):
+    """확정 및 취소 예약 기록이 있는 일정의 삭제 차단과 DB 행 유지를 검증한다."""
     slot_id = _create_slot(client, login, sql)
 
     _insert_reservation(sql, slot_id, status)
@@ -789,6 +832,7 @@ def test_reserved_slot_delete_forbidden(
 def test_booked_slot_without_history_protected(
     client, login, sql
 ):
+    """예약 기록이 없어도 BOOKED 상태이면 수정 및 삭제가 차단되는지 확인한다."""
     slot_id = _create_slot(client, login, sql)
 
     sql(
@@ -822,6 +866,7 @@ def test_booked_slot_without_history_protected(
 # ==========================================
 
 def test_delete_unreserved_slot(client, login, sql):
+    """예약 기록이 없는 일정의 정상 삭제와 DB 행 제거를 검증한다."""
     slot_id = _create_slot(client, login, sql)
 
     headers = login(client, "doctor01")
