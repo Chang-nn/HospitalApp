@@ -9,6 +9,7 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
@@ -18,7 +19,9 @@ public interface ReservationApi {
     Call<Availability> checkAvailability(@Path("slotId") long slotId);
 
     @POST("reservations")
-    Call<ReservationDto> confirmReservation(@Body SlotRequest request);
+    Call<ReservationDto> confirmReservation(@Body SlotRequest request,
+                                            @Header("X-Slot-Start-At") String startAt,
+                                            @Header("X-Slot-End-At") String endAt);
 
     @GET("reservations/me")
     Call<List<ReservationDto>> getMyReservations();
@@ -28,7 +31,9 @@ public interface ReservationApi {
 
     @PUT("reservations/{reservationId}")
     Call<ReservationDto> changeReservation(@Path("reservationId") long reservationId,
-                                         @Body SlotRequest request);
+                                          @Body SlotRequest request,
+                                          @Header("X-Slot-Start-At") String startAt,
+                                          @Header("X-Slot-End-At") String endAt);
 
     @POST("reservations/{reservationId}/cancel")
     Call<SuccessResponse> cancelReservation(@Path("reservationId") long reservationId);

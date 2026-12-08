@@ -139,23 +139,24 @@ public class ReservationView extends AppCompatActivity {
             }
             retry.setVisibility(View.GONE);
             addSummary(Uri.decode(doctor), Uri.decode(department), start, end, null);
-            showAction(primary, R.string.reservation_confirm_button, () -> confirmFinal(slotId));
+            showAction(primary, R.string.reservation_confirm_button, () -> confirmFinal(slotId, start, end));
         }, this::showLoadError);
     }
 
-    private void confirmFinal(long slotId) {
+    private void confirmFinal(long slotId, String startAt, String endAt) {
         confirm(R.string.reservation_confirm_question, R.string.reservation_confirm_button, () ->
-                request(api.confirmReservation(new ReservationApi.SlotRequest(slotId)), (result, headers) -> {
-                    toast(R.string.reservation_confirmed);
-                    Intent intent = new Intent(getIntent());
-                    intent.removeExtra(Extras.SLOT_ID);
-                    setIntent(intent);
-                    showMyReservations();
-                }, error -> {
-                    if ("SLOT_UNAVAILABLE".equals(error.code)) {
-                        finish();
-                    }
-                }));
+                request(api.confirmReservation(new ReservationApi.SlotRequest(slotId), startAt, endAt),
+                        (result, headers) -> {
+                            toast(R.string.reservation_confirmed);
+                            Intent intent = new Intent(getIntent());
+                            intent.removeExtra(Extras.SLOT_ID);
+                            setIntent(intent);
+                            showMyReservations();
+                        }, error -> {
+                            if ("SLOT_UNAVAILABLE".equals(error.code)) {
+                                finish();
+                            }
+                        }));
     }
 
     private void showMyReservations() {
@@ -232,7 +233,7 @@ public class ReservationView extends AppCompatActivity {
                     String question = getString(R.string.reservation_change_question, labels[index]);
                     confirm(question, R.string.reservation_change_button, () ->
                             request(api.changeReservation(reservation.reservationId,
-                                            new ReservationApi.SlotRequest(slot.slotId)),
+                                            new ReservationApi.SlotRequest(slot.slotId), slot.startAt, slot.endAt),
                                     (updated, headers) -> {
                                         toast(R.string.reservation_changed);
                                         selectReservation(updated);
