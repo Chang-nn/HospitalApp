@@ -15,5 +15,12 @@
     <string name="schedule_no_my_slots">오늘 이후 등록된 일정이 없습니다.</string>
     <string name="schedule_booked">예약됨</string>
     <string name="schedule_available">예약 가능</string>
+    <string name="schedule_closed">예약 마감</string>
     <string name="schedule_slot_summary">%1$s ~ %2$s</string>
+    <string name="schedule_confirm_title">이 일정으로 예약할까요?</string>
+    <string name="schedule_confirm_subtitle">선택한 의료진과 시간을 확인해 주세요.</string>
+    <string name="schedule_confirm_date">날짜</string>
+    <string name="schedule_confirm_time">시간</string>
+    <string name="schedule_confirm_other">다른 시간 보기</string>
+    <string name="schedule_confirm_book">예약 신청</string>
 </resources>

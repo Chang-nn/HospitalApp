@@ -43,8 +43,11 @@ class ScheduleQueryController:
         return [day.isoformat() for day in ScheduleQueryDao.find_available_dates(doctor_id)]
 
     @staticmethod
-    def get_available_slots(doctor_id: int, day: str | None) -> list[dict]:
-        """날짜 형식과 의료진의 존재 여부를 확인하고 해당 날짜의 예약 가능 시간대를 반환한다."""
+    def get_available_slots(doctor_id: int, day: str | None, include_booked: bool = False) -> list[dict]:
+        """날짜 형식과 의료진의 존재 여부를 확인하고 해당 날짜의 예약 가능 시간대를 반환한다.
+
+        include_booked 가 True 면 이미 예약된 시간대(status = BOOKED)도 함께 반환한다.
+        """
         AuthService.current_member_id()
         try:
             parsed_day = date.fromisoformat(day or "")
@@ -54,7 +57,7 @@ class ScheduleQueryController:
             raise ApiError("INVALID_INPUT", "날짜 형식이 올바르지 않습니다.", 400) from None
         if CommonDao.find_doctor(doctor_id) is None:
             raise ApiError("NOT_FOUND", "의료진을 찾을 수 없습니다.", 404)
-        return [time_slot_dto(item) for item in ScheduleQueryDao.find_available_slots(doctor_id, parsed_day)]
+        return [time_slot_dto(item) for item in ScheduleQueryDao.find_available_slots(doctor_id, parsed_day, include_booked)]
 
     @staticmethod
     def get_my_slots() -> list[dict]:
@@ -87,8 +90,12 @@ def _route_get_available_dates(doctor_id: int):
 @bp.get("/doctors/<int:doctor_id>/available-slots")
 @jwt_required()
 def _route_get_available_slots(doctor_id: int):
-    """경로의 의료진 ID와 쿼리의 날짜를 전달해 예약 가능 시간대를 JSON으로 응답한다."""
-    return jsonify(ScheduleQueryController.get_available_slots(doctor_id, request.args.get("date")))
+    """경로의 의료진 ID와 쿼리의 날짜를 전달해 예약 가능 시간대를 JSON으로 응답한다.
+
+    includeBooked=true 를 붙이면 이미 예약된 시간대도 status=BOOKED 로 함께 준다.
+    """
+    include_booked = request.args.get("includeBooked", "false").lower() == "true"
+    return jsonify(ScheduleQueryController.get_available_slots(doctor_id, request.args.get("date"), include_booked))
 
 
 @bp.get("/doctors/me/slots")

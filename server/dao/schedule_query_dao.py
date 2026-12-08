@@ -37,15 +37,20 @@ class ScheduleQueryDao:
             return [row["day"] for row in cur.fetchall()]
 
     @staticmethod
-    def find_available_slots(doctor_id: int, day: date) -> list[TimeSlot]:
-        """지정한 날짜에 현재 시각보다 늦게 시작하는 예약 가능 시간대를 시작 시각순으로 조회한다."""
+    def find_available_slots(doctor_id: int, day: date, include_booked: bool = False) -> list[TimeSlot]:
+        """지정한 날짜에 현재 시각보다 늦게 시작하는 예약 가능 시간대를 시작 시각순으로 조회한다.
+
+        include_booked 가 True 면 이미 예약된(BOOKED) 시간대도 함께 돌려준다.
+        앱이 예약된 시간을 회색으로 보여 주고 누를 수 없게 할 때 쓴다 (예약자 정보는 담지 않는다).
+        """
+        statuses = "('AVAILABLE', 'BOOKED')" if include_booked else "('AVAILABLE')"
         now = datetime.now().replace(microsecond=0)
         start = datetime.combine(day, time.min)
         end = datetime.combine(day, time.max)
         with transaction() as cur:
             cur.execute(
                 "SELECT slot_id, doctor_id, start_at, end_at, status FROM time_slot "
-                "WHERE doctor_id = %s AND status = 'AVAILABLE' "
+                "WHERE doctor_id = %s AND status IN " + statuses + " "
                 "AND start_at > %s AND start_at BETWEEN %s AND %s ORDER BY start_at",
                 (doctor_id, now, start, end),
             )

@@ -3,6 +3,7 @@ package com.mnu.hospital.ui.schedule;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -11,9 +12,12 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.card.MaterialCardView;
 import com.mnu.hospital.R;
 import com.mnu.hospital.api.ApiCallback;
@@ -42,6 +46,8 @@ import retrofit2.Response;
  * 추천 결과에서 {@link Extras#DEPARTMENT_ID}를 받으면 의료진 선택부터 시작한다.
  * 로그인한 의료진은 본인 일정을 별도로 조회할 수 있다.
  * 진료과·의료진·날짜·시간 모두 한 줄에 하나씩 세로 카드 목록으로 보여 준다.
+ * 시간을 고르면 바로 예약 화면으로 가지 않고, 고른 일정을 확인 시트로 먼저 보여 준다.
+ * 이미 예약된 시간은 "예약 마감" 회색 카드로 보이고 누를 수 없다.
  */
 public class ScheduleView extends HospitalActivity {
     private enum Step { DEPARTMENTS, DOCTORS, DATES, TIMES, MY_SCHEDULE }
@@ -58,6 +64,8 @@ public class ScheduleView extends HospitalActivity {
     private long departmentId;
     private long doctorId;
     private String day;
+    private String doctorName;
+    private String departmentName;
     private Call<?> activeCall;
 
     @Override
@@ -110,6 +118,8 @@ public class ScheduleView extends HospitalActivity {
             departmentId = savedInstanceState.getLong(Extras.DEPARTMENT_ID);
             doctorId = savedInstanceState.getLong("doctorId");
             day = savedInstanceState.getString("day");
+            doctorName = savedInstanceState.getString("doctorName");
+            departmentName = savedInstanceState.getString("departmentName");
             showStep();
         }
     }
@@ -132,6 +142,8 @@ public class ScheduleView extends HospitalActivity {
         outState.putLong(Extras.DEPARTMENT_ID, departmentId);
         outState.putLong("doctorId", doctorId);
         outState.putString("day", day);
+        outState.putString("doctorName", doctorName);
+        outState.putString("departmentName", departmentName);
     }
 
     @Override
@@ -156,6 +168,8 @@ public class ScheduleView extends HospitalActivity {
 
     private void selectDoctor(DoctorDto doctor) {
         doctorId = doctor.doctorId;
+        doctorName = doctor.name;
+        departmentName = doctor.departmentName;
         showDates();
     }
 
@@ -171,7 +185,39 @@ public class ScheduleView extends HospitalActivity {
     }
 
     private void selectTime(TimeSlotDto slot) {
-        forwardToReservation(slot.slotId);
+        showScheduleConfirm(slot);
+    }
+
+    /**
+     * 고른 일정(의료진·진료과·날짜·시간)을 아래쪽 시트로 보여 준다.
+     * [예약 신청]을 누르면 예약 화면으로, [다른 시간 보기]나 바깥을 누르면 시간 목록으로 돌아간다.
+     *
+     * @param slot 사용자가 고른 시간대
+     */
+    private void showScheduleConfirm(TimeSlotDto slot) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(dialog.getContext()).inflate(R.layout.sheet_schedule_confirm, null);
+        dialog.setContentView(view);
+
+        ((TextView) view.findViewById(R.id.scheduleConfirmDoctor)).setText(doctorName);
+        ((TextView) view.findViewById(R.id.scheduleConfirmDepartment)).setText(departmentName);
+        ((TextView) view.findViewById(R.id.scheduleConfirmDate)).setText(DateTimeText.date(day));
+        ((TextView) view.findViewById(R.id.scheduleConfirmTime)).setText(formatTime(slot));
+
+        view.findViewById(R.id.scheduleConfirmOther).setOnClickListener(v -> dialog.cancel());
+        view.findViewById(R.id.scheduleConfirmBook).setOnClickListener(v -> {
+            dialog.dismiss();
+            forwardToReservation(slot.slotId);
+        });
+        // 시간 목록으로 돌아가면 눌렀던 카드의 선택 표시를 지운다
+        dialog.setOnCancelListener(d -> {
+            if (list.getAdapter() != null) {
+                list.getAdapter().notifyDataSetChanged();
+            }
+        });
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        dialog.getBehavior().setSkipCollapsed(true);
+        dialog.show();
     }
 
     /**
@@ -209,8 +255,8 @@ public class ScheduleView extends HospitalActivity {
                         DateTimeText::date, this::selectDate);
                 break;
             case TIMES:
-                load(api.getAvailableSlots(doctorId, day), R.string.schedule_choose_time, R.string.schedule_no_times,
-                        this::formatTime, this::selectTime);
+                load(api.getSlotsWithBooked(doctorId, day), R.string.schedule_choose_time, R.string.schedule_no_times,
+                        this::formatTime, this::selectTime, slot -> slot.status);
                 break;
             case MY_SCHEDULE:
                 load(api.getMySlots(), R.string.schedule_my_slots, R.string.schedule_no_my_slots,
@@ -243,7 +289,8 @@ public class ScheduleView extends HospitalActivity {
      * @param emptyText 목록이 비었을 때 표시할 문자열 리소스
      * @param label 각 항목을 화면에 표시할 문자열로 변환하는 함수
      * @param select 항목 선택 시 실행할 동작, 읽기 전용 목록은 {@code null}
-     * @param status 내 일정 카드의 배지에 사용할 상태를 반환하는 함수, 배지가 없으면 {@code null}
+     * @param status 카드 상태를 반환하는 함수, 없으면 {@code null}.
+     *               내 일정에서는 배지로, 시간 선택에서는 BOOKED 카드를 회색·누를 수 없게 하는 데 쓴다
      * @param <T> 목록 항목의 타입
      */
     private <T> void load(Call<List<T>> call, int title, int emptyText,
@@ -312,14 +359,18 @@ public class ScheduleView extends HospitalActivity {
             public void onBindViewHolder(@NonNull ScheduleCard holder, int position) {
                 T item = items.get(position);
                 holder.text.setText(label.apply(item));
-                if (status != null) {
-                    SlotStatus slotStatus = status.apply(item);
+                SlotStatus slotStatus = status == null ? null : status.apply(item);
+                if (holder.availableBadge != null) {
                     holder.availableBadge.setVisibility(slotStatus == SlotStatus.AVAILABLE ? View.VISIBLE : View.GONE);
+                }
+                if (holder.bookedBadge != null) {
                     holder.bookedBadge.setVisibility(slotStatus == SlotStatus.BOOKED ? View.VISIBLE : View.GONE);
                 }
                 if (select != null) {
+                    boolean booked = slotStatus == SlotStatus.BOOKED;
+                    showBookable(holder, !booked);
                     holder.card.setChecked(false);
-                    holder.card.setOnClickListener(v -> {
+                    holder.card.setOnClickListener(booked ? null : v -> {
                         holder.card.setChecked(true);
                         select.accept(item);
                     });
@@ -332,6 +383,21 @@ public class ScheduleView extends HospitalActivity {
             }
         });
         list.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * 고를 수 있는 카드는 흰 바탕·진한 글자로, 이미 예약된 카드는 회색 바탕·흐린 글자로 바꾸고 누를 수 없게 한다.
+     *
+     * @param holder   바꿀 카드
+     * @param bookable 고를 수 있으면 {@code true}
+     */
+    private void showBookable(ScheduleCard holder, boolean bookable) {
+        holder.card.setEnabled(bookable);
+        holder.card.setClickable(bookable);
+        holder.card.setCardBackgroundColor(bookable
+                ? ContextCompat.getColorStateList(this, R.color.card_choice_background)
+                : ContextCompat.getColorStateList(this, R.color.background));
+        holder.text.setTextColor(ContextCompat.getColor(this, bookable ? R.color.text_primary : R.color.text_disabled));
     }
 
     private static class ScheduleCard extends RecyclerView.ViewHolder {
