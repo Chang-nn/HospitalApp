@@ -30,11 +30,27 @@
                 android:text="@string/symptom_guide"
                 android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
 
+            <!-- 자주 쓰는 증상: 누르면 입력칸에 붙는다 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="@string/symptom_quick_label"
+                android:textAppearance="@style/TextAppearance.Hospital.Caption" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsSymptom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                app:chipSpacingHorizontal="@dimen/space_s"
+                app:chipSpacingVertical="@dimen/space_xs" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutSymptom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginTop="@dimen/space_m"
                 android:hint="@string/symptom_hint"
                 app:counterEnabled="true"
                 app:counterMaxLength="500">

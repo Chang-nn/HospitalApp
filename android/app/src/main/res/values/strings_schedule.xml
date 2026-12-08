@@ -16,6 +16,8 @@
     <string name="schedule_booked">예약됨</string>
     <string name="schedule_available">예약 가능</string>
     <string name="schedule_closed">예약 마감</string>
+    <string name="schedule_path_separator" translatable="false">" › "</string>
+    <string name="schedule_remaining">%1$d자리 남음</string>
     <string name="schedule_slot_summary">%1$s ~ %2$s</string>
     <string name="schedule_confirm_title">이 일정으로 예약할까요?</string>
     <string name="schedule_confirm_subtitle">선택한 의료진과 시간을 확인해 주세요.</string>

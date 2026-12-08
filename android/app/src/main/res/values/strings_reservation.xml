@@ -25,5 +25,8 @@
     <string name="reservation_back_to_list">목록으로</string>
     <string name="reservation_retry">다시 시도</string>
     <string name="reservation_close">닫기</string>
+    <string name="reservation_done_title">예약 완료</string>
+    <string name="reservation_done_message">예약이 확정되었어요. 진료 10분 전까지 병원에 도착해 주세요.</string>
+    <string name="reservation_go_schedule">예약하러 가기</string>
     <string name="reservation_time_range">%1$s ~ %2$s</string>
 </resources>

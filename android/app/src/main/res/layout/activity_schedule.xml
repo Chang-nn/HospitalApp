@@ -15,6 +15,16 @@
         android:text="@string/schedule_my_slots"
         android:visibility="gone" />
 
+    <!-- 지금까지 고른 것: 내과 › 김하늘 › 12/10 (목) -->
+    <TextView
+        android:id="@+id/schedule_path"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:textAppearance="@style/TextAppearance.Hospital.BodySecondary"
+        android:textColor="@color/primary"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/schedule_heading"
         android:layout_width="match_parent"

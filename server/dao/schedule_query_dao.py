@@ -27,14 +27,20 @@ class ScheduleQueryDao:
     @staticmethod
     def find_available_dates(doctor_id: int) -> list[date]:
         """예약 가능한 미래 시간대가 있는 날짜를 중복 없이 오름차순으로 조회한다."""
+        return [day for day, _count in ScheduleQueryDao.find_available_date_counts(doctor_id)]
+
+    @staticmethod
+    def find_available_date_counts(doctor_id: int) -> list[tuple[date, int]]:
+        """예약 가능한 미래 시간대가 있는 날짜와 그날 남은 시간대 수를 오름차순으로 조회한다."""
         now = datetime.now().replace(microsecond=0)
         with transaction() as cur:
             cur.execute(
-                "SELECT DISTINCT DATE(start_at) AS day FROM time_slot "
-                "WHERE doctor_id = %s AND status = 'AVAILABLE' AND start_at > %s ORDER BY day",
+                "SELECT DATE(start_at) AS day, COUNT(*) AS cnt FROM time_slot "
+                "WHERE doctor_id = %s AND status = 'AVAILABLE' AND start_at > %s "
+                "GROUP BY DATE(start_at) ORDER BY day",
                 (doctor_id, now),
             )
-            return [row["day"] for row in cur.fetchall()]
+            return [(row["day"], int(row["cnt"])) for row in cur.fetchall()]
 
     @staticmethod
     def find_available_slots(doctor_id: int, day: date, include_booked: bool = False) -> list[TimeSlot]:

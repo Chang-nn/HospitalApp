@@ -79,4 +79,22 @@ public final class SymptomValidator {
         }
         return merged.length() > TEXT_MAX ? merged.substring(0, TEXT_MAX) : merged;
     }
+
+    /**
+     * 자주 쓰는 증상 칩을 눌렀을 때 입력칸 끝에 "쉼표 + 증상"으로 붙인다.
+     * 이미 들어 있는 증상이면 그대로 두고, 500자를 넘으면 붙이지 않는다.
+     *
+     * @param current 지금 입력칸 글
+     * @param keyword 누른 칩의 증상 (예: "두통")
+     * @return 붙인 뒤의 글
+     */
+    public static String appendKeyword(String current, String keyword) {
+        String head = current == null ? "" : current.trim();
+        String word = keyword == null ? "" : keyword.trim();
+        if (word.isEmpty() || head.contains(word)) {
+            return head;
+        }
+        String merged = head.isEmpty() ? word : head + ", " + word;
+        return merged.length() > TEXT_MAX ? head : merged;
+    }
 }

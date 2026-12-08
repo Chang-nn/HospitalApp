@@ -84,4 +84,26 @@ public class SymptomValidatorTest {
         assertEquals(SymptomValidator.TEXT_MAX, merged.length());
         assertEquals(Result.OK, SymptomValidator.validate(merged));
     }
+
+    @Test
+    public void appendKeyword_emptyInput_becomesKeyword() {
+        assertEquals("두통", SymptomValidator.appendKeyword("", "두통"));
+        assertEquals("두통", SymptomValidator.appendKeyword(null, " 두통 "));
+    }
+
+    @Test
+    public void appendKeyword_existingText_addsWithComma() {
+        assertEquals("어제부터 열이 나요, 기침", SymptomValidator.appendKeyword("어제부터 열이 나요 ", "기침"));
+    }
+
+    @Test
+    public void appendKeyword_alreadyIncluded_unchanged() {
+        assertEquals("두통, 기침", SymptomValidator.appendKeyword("두통, 기침", "기침"));
+    }
+
+    @Test
+    public void appendKeyword_overMax_unchanged() {
+        String full = "가".repeat(SymptomValidator.TEXT_MAX - 2);
+        assertEquals(full, SymptomValidator.appendKeyword(full, "두통"));
+    }
 }
