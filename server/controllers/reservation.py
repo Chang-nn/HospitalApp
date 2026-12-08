@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from auth.auth_service import AuthService
@@ -21,6 +21,19 @@ def _slot_id(value) -> int:
     if type(value) is not int or not 0 < value <= 2**63 - 1:
         raise ApiError("INVALID_INPUT", "올바른 시간대를 선택해 주세요.", 400)
     return value
+
+
+def _expected_times(start_at: str | None, end_at: str | None) -> tuple[str, str] | None:
+    if start_at is None and end_at is None:
+        return None
+    if not start_at or not end_at:
+        raise ApiError("INVALID_INPUT", "확인한 시작 시각과 종료 시각을 함께 보내 주세요.", 400)
+    try:
+        if any(iso(datetime.fromisoformat(value)) != value for value in (start_at, end_at)):
+            raise ValueError
+    except ValueError as error:
+        raise ApiError("INVALID_INPUT", "시간대의 날짜와 시각 형식이 올바르지 않습니다.", 400) from error
+    return start_at, end_at
 
 
 def _find_slot(slot_id: int):
@@ -56,11 +69,12 @@ class ReservationController:
         }
 
     @staticmethod
-    def confirm_reservation(slot_id) -> dict:
+    def confirm_reservation(slot_id, start_at: str | None = None, end_at: str | None = None) -> dict:
         member_id = AuthService.current_member_id()
         slot_id = _slot_id(slot_id)
         _find_slot(slot_id)
-        reservation_id = ReservationDao.save(Reservation(None, member_id, slot_id))
+        expected_times = _expected_times(start_at, end_at)
+        reservation_id = ReservationDao.save(Reservation(None, member_id, slot_id), expected_times)
         return reservation_dto(ReservationDao.find_by_id(reservation_id))
 
     @staticmethod
@@ -76,9 +90,12 @@ class ReservationController:
         return [time_slot_dto(slot) for slot in ReservationDao.find_changeable_slots(reservation)]
 
     @staticmethod
-    def change_reservation(reservation_id: int, new_slot_id) -> dict:
+    def change_reservation(
+        reservation_id: int, new_slot_id, start_at: str | None = None, end_at: str | None = None,
+    ) -> dict:
         reservation = _own_reservation(reservation_id)
-        return reservation_dto(ReservationDao.update_slot(reservation, _slot_id(new_slot_id)))
+        expected_times = _expected_times(start_at, end_at)
+        return reservation_dto(ReservationDao.update_slot(reservation, _slot_id(new_slot_id), expected_times))
 
     @staticmethod
     def cancel_reservation(reservation_id: int) -> None:
@@ -103,7 +120,9 @@ def _route_check_availability(slot_id: int):
 @jwt_required()
 def _route_confirm_reservation():
     body = json_body()
-    return jsonify(ReservationController.confirm_reservation(body.get("slotId"))), 201
+    return jsonify(ReservationController.confirm_reservation(
+        body.get("slotId"), request.headers.get("X-Slot-Start-At"), request.headers.get("X-Slot-End-At"),
+    )), 201
 
 
 @bp.get("/reservations/me")
@@ -122,7 +141,9 @@ def _route_get_changeable_slots(reservation_id: int):
 @jwt_required()
 def _route_change_reservation(reservation_id: int):
     body = json_body()
-    return jsonify(ReservationController.change_reservation(reservation_id, body.get("slotId")))
+    return jsonify(ReservationController.change_reservation(
+        reservation_id, body.get("slotId"), request.headers.get("X-Slot-Start-At"), request.headers.get("X-Slot-End-At"),
+    ))
 
 
 @bp.post("/reservations/<int:reservation_id>/cancel")

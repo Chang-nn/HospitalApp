@@ -63,6 +63,14 @@ def _require_mutable(reservation: Reservation, slot: TimeSlot, now: datetime) ->
         raise ApiError("INVALID_INPUT", "취소되었거나 이미 시작한 예약입니다.", 400)
 
 
+def _require_expected_times(slot: TimeSlot, expected_times: tuple[str, str] | None) -> None:
+    if expected_times is None:
+        return
+    actual_times = (slot.start_at.isoformat(timespec="seconds"), slot.end_at.isoformat(timespec="seconds"))
+    if expected_times != actual_times:
+        raise ApiError("SLOT_UNAVAILABLE", "진료 시간이 변경되었습니다. 시간을 다시 확인해 주세요.", 409)
+
+
 def _set_slot_status(cur, slot_id: int, status: str) -> None:
     cur.execute("UPDATE time_slot SET status = %s WHERE slot_id = %s", (status, slot_id))
 
@@ -79,7 +87,7 @@ class ReservationDao:
             return slot is not None and slot.is_available(_now())
 
     @staticmethod
-    def save(reservation: Reservation) -> int:
+    def save(reservation: Reservation, expected_times: tuple[str, str] | None = None) -> int:
         with transaction() as cur:
             _lock_member(cur, reservation.member_id)
             slot = _lock_slot(cur, reservation.slot_id)
@@ -88,6 +96,7 @@ class ReservationDao:
             now = _now()
             if not slot.is_available(now):
                 raise _unavailable()
+            _require_expected_times(slot, expected_times)
             try:
                 cur.execute(
                     "INSERT INTO reservation (member_id, slot_id, status, created_at) "
@@ -129,7 +138,9 @@ class ReservationDao:
             return [TimeSlot.from_row(row) for row in cur.fetchall()]
 
     @staticmethod
-    def update_slot(reservation: dict, new_slot_id: int) -> dict:
+    def update_slot(
+        reservation: dict, new_slot_id: int, expected_times: tuple[str, str] | None = None,
+    ) -> dict:
         with transaction() as cur:
             current = _lock_reservation(cur, reservation)
             slots = {slot_id: _lock_slot(cur, slot_id) for slot_id in sorted({current.slot_id, new_slot_id})}
@@ -142,6 +153,7 @@ class ReservationDao:
             if (new_slot_id == current.slot_id or new_slot.doctor_id != old_slot.doctor_id
                     or not new_slot.is_available(now)):
                 raise _unavailable()
+            _require_expected_times(new_slot, expected_times)
             try:
                 cur.execute(
                     "UPDATE reservation SET slot_id = %s WHERE reservation_id = %s",

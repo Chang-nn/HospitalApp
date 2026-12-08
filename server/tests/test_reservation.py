@@ -157,6 +157,54 @@ def test_started_reservation_cannot_be_changed_or_canceled(client, login, sql, s
     _error(client.post(path + "/cancel", headers=headers), 400, "INVALID_INPUT")
 
 
+def _slot_times(start_at, end_at):
+    return {"X-Slot-Start-At": start_at, "X-Slot-End-At": end_at}
+
+
+def test_confirm_checks_that_the_displayed_time_is_still_current(client, login, sql, slots):
+    slot_id, _, _ = slots
+    auth = login(client, "user01")
+    before = _availability(client, auth, slot_id)
+    start = before.headers["X-Slot-Start-At"]
+    end = before.headers["X-Slot-End-At"]
+    _error(_post(client, {**auth, "X-Slot-Start-At": start}, slot_id), 400, "INVALID_INPUT")
+    _error(_post(client, {**auth, **_slot_times("invalid", end)}, slot_id), 400, "INVALID_INPUT")
+
+    sql("UPDATE time_slot SET start_at = start_at + INTERVAL 5 MINUTE WHERE slot_id = %s", (slot_id,))
+    response = _post(client, {**auth, **_slot_times(start, end)}, slot_id)
+    _error(response, 409, "SLOT_UNAVAILABLE")
+    assert "변경" in response.get_json()["error"]["message"]
+    assert client.get("/api/reservations/me", headers=auth).get_json() == []
+    refreshed = _availability(client, auth, slot_id)
+    assert refreshed.get_json() == {"available": True}
+    refreshed_start = refreshed.headers["X-Slot-Start-At"]
+    created = _create(client, {**auth, **_slot_times(refreshed_start, refreshed.headers["X-Slot-End-At"])}, slot_id)
+    assert created["startAt"] == refreshed_start != start
+
+
+def test_change_checks_that_the_selected_time_is_still_current(client, login, sql, slots):
+    slot_id, target, _ = slots
+    auth = login(client, "user01")
+    reservation = _create(client, auth, slot_id)
+    path = f"/api/reservations/{reservation['reservationId']}"
+    options = client.get(path + "/changeable-slots", headers=auth).get_json()
+    selected = next(option for option in options if option["slotId"] == target)
+
+    sql("UPDATE time_slot SET end_at = end_at - INTERVAL 5 MINUTE WHERE slot_id = %s", (target,))
+    before = {**auth, **_slot_times(selected["startAt"], selected["endAt"])}
+    _error(client.put(path, json={"slotId": target}, headers=before), 409, "SLOT_UNAVAILABLE")
+    assert client.get("/api/reservations/me", headers=auth).get_json() == [reservation]
+    assert _availability(client, auth, slot_id).get_json() == {"available": False}
+
+    refreshed = _availability(client, auth, target)
+    assert refreshed.get_json() == {"available": True}
+    refreshed_end = refreshed.headers["X-Slot-End-At"]
+    after = {**auth, **_slot_times(refreshed.headers["X-Slot-Start-At"], refreshed_end)}
+    response = client.put(path, json={"slotId": target}, headers=after)
+    assert response.status_code == 200 and response.get_json()["endAt"] == refreshed_end
+    assert _availability(client, auth, slot_id).get_json() == {"available": True}
+
+
 def test_concurrent_confirm_creates_exactly_one_reservation(app, client, login, sql, slots):
     slot_id, _, _ = slots
     headers = [login(client, user) for user in ("user01", "user02")]
