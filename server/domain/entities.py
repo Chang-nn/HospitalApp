@@ -6,6 +6,8 @@ DAO는 DB 행(dict)을 from_row()로 Entity로 바꿔 돌려준다.
 from dataclasses import dataclass, fields
 from datetime import datetime
 
+import bcrypt
+
 
 class _FromRow:
     @classmethod
@@ -17,12 +19,25 @@ class _FromRow:
 
 @dataclass
 class Member(_FromRow):
-    member_id: int
+    member_id: int | None
     login_id: str
     password_hash: str
     role: str
     account_status: str
     created_at: datetime | None = None
+
+    @classmethod
+    def create(cls, login_id: str, password: str, role: str = "USER") -> "Member":
+        """새 회원 (비밀번호는 bcrypt 해시로만 보관)."""
+        hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+        return cls(member_id=None, login_id=login_id, password_hash=hashed,
+                   role=role, account_status="ACTIVE")
+
+    def authenticate(self, password: str) -> bool:
+        return bcrypt.checkpw(password.encode("utf-8"), self.password_hash.encode("ascii"))
+
+    def withdraw(self) -> None:
+        self.account_status = "WITHDRAWN"
 
 
 @dataclass
