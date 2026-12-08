@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 서버 연결 — 토큰을 자동으로 붙인다
+// 담당: 모두 (공통) | 서버 연결 — 토큰을 자동으로 붙인다
 // 사용법: MemberApi api = ApiClient.create(MemberApi.class);   (화면 코드에 URL 문자열을 쓰지 않는다)
 package com.mnu.hospital.api;
 

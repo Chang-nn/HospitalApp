@@ -1,7 +1,7 @@
-"""담당: 고영창 (공통) | Entity — 서버 안에서만 쓴다 (앱으로는 DTO만 보낸다)
+"""담당: 모두 (공통) | Entity — 서버 안에서만 쓴다 (앱으로는 DTO만 보낸다)
 
 DAO는 DB 행(dict)을 from_row()로 Entity로 바꿔 돌려준다.
-필드나 메서드가 더 필요하면 팀장에게 요청한다.
+필드나 메서드가 더 필요하면 팀에 알리고 추가한다.
 """
 from dataclasses import dataclass, field, fields
 from datetime import datetime

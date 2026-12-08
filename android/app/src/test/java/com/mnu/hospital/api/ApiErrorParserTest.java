@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | ApiErrorParser 단위 테스트 (JUnit 4)
+// 담당: 모두 (공통) | ApiErrorParser 단위 테스트 (JUnit 4)
 package com.mnu.hospital.api;
 
 import static org.junit.Assert.assertEquals;

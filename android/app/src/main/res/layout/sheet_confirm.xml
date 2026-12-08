@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) | 확인 시트 (ConfirmSheet) — 기본 확인 팝업 대신 화면 아래에서 올라온다 -->
+<!-- 담당: 모두 (공통) | 확인 시트 (ConfirmSheet) — 기본 확인 팝업 대신 화면 아래에서 올라온다 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

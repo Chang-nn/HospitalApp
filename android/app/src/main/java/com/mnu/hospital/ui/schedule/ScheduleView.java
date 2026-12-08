@@ -26,7 +26,6 @@ import com.mnu.hospital.api.DateTimeText;
 import com.mnu.hospital.api.Extras;
 import com.mnu.hospital.api.ScheduleQueryApi;
 import com.mnu.hospital.api.TokenStore;
-import com.mnu.hospital.api.dto.AvailableDateDto;
 import com.mnu.hospital.api.dto.DoctorDto;
 import com.mnu.hospital.api.dto.MemberRole;
 import com.mnu.hospital.api.dto.SlotStatus;

@@ -1,4 +1,4 @@
-"""담당: 고영창 (공통) | 서버 설정 — server/.env 에서 읽는다 (.env는 커밋하지 않는다)"""
+"""담당: 모두 (공통) | 서버 설정 — server/.env 에서 읽는다 (.env는 커밋하지 않는다)"""
 import os
 from datetime import timedelta
 from pathlib import Path

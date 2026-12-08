@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 오류 응답 {"error": {"code", "message"}} (공통 계약 10장)
+// 담당: 모두 (공통) | 오류 응답 {"error": {"code", "message"}} (공통 계약 10장)
 package com.mnu.hospital.api.dto;
 
 /** 오류 응답 본문 */

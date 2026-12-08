@@ -1,4 +1,4 @@
-"""담당: 고영창 (공통) | 공통 기반 시험 — 라우트 등록, 오류 형식, 인증·권한, 시험 데이터"""
+"""담당: 모두 (공통) | 공통 기반 시험 — 라우트 등록, 오류 형식, 인증·권한, 시험 데이터"""
 import pytest
 from flask_jwt_extended import create_access_token
 

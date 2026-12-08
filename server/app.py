@@ -1,7 +1,7 @@
-"""담당: 고영창 (공통) | 서버 시작 파일
+"""담당: 모두 (공통) | 서버 시작 파일
 
 실행: python app.py  →  http://localhost:5000/api
-기능별 Blueprint 등록은 팀장이 미리 해 두었다. 팀원은 이 파일을 수정하지 않는다.
+기능별 Blueprint 등록은 미리 해 두었다. 바꿀 때는 팀에 알린다.
 """
 from flask import Flask
 

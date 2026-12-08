@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 로그인 결과(memberId, role, doctorId, token) 저장
+// 담당: 모두 (공통) | 로그인 결과(memberId, role, doctorId, token) 저장
 package com.mnu.hospital.api;
 
 import android.content.Context;

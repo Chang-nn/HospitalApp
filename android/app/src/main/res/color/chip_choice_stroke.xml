@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) | 선택 칩 테두리 -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/divider" android:state_enabled="false" />
-    <item android:color="@color/primary" android:state_checked="true" />
-    <item android:color="@color/outline" />
-</selector>

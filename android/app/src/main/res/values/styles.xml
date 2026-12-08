@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 (공통) | 공통 스타일 — 모든 화면이 같은 모양이 되도록 이것만 쓴다 (공통 계약 13장)
+<!-- 담당: 모두 (공통) | 공통 스타일 — 모든 화면이 같은 모양이 되도록 이것만 쓴다 (공통 계약 13장)
      글자: android:textAppearance="@style/TextAppearance.Hospital.Title"
      위젯: style="@style/Widget.Hospital.Button.Tonal" -->
 <resources>
@@ -172,20 +172,6 @@
         <item name="hintTextColor">@color/primary</item>
         <item name="errorTextColor">@color/emergency</item>
         <item name="boxStrokeErrorColor">@color/emergency</item>
-    </style>
-
-    <!-- 선택 칩: 날짜·시간 고르기 (ChipGroup 에 app:singleSelection="true") -->
-    <style name="Widget.Hospital.Chip.Choice" parent="Widget.Material3.Chip.Filter">
-        <item name="android:checkable">true</item>
-        <item name="checkedIconVisible">false</item>
-        <item name="chipBackgroundColor">@color/chip_choice_background</item>
-        <item name="chipStrokeColor">@color/chip_choice_stroke</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="chipCornerRadius">@dimen/radius_s</item>
-        <item name="chipMinHeight">44dp</item>
-        <item name="android:textColor">@color/chip_choice_text</item>
-        <item name="android:textAppearance">@style/TextAppearance.Hospital.Body</item>
-        <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
     <!-- ============ 상태 표시·안내 상자 ============ -->

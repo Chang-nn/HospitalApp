@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 앱 시작 시 공통 모듈 준비
+// 담당: 모두 (공통) | 앱 시작 시 공통 모듈 준비
 package com.mnu.hospital;
 
 import android.app.Application;

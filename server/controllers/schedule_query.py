@@ -20,6 +20,8 @@ bp = Blueprint("schedule_query", __name__)
 
 
 class ScheduleQueryController:
+    """JWT 회원·의료진을 확인하고 진료과·의료진·예약 가능 일정 조회 결과를 계약 JSON으로 변환한다."""
+
     @staticmethod
     def get_departments() -> list[dict]:
         """활성 회원에 대해 전체 진료과를 조회해 응답 데이터로 반환한다."""

@@ -1,4 +1,4 @@
-"""담당: 고영창 (공통) | DB 연결
+"""담당: 모두 (공통) | DB 연결
 
 사용법:
     from db import transaction

@@ -1,6 +1,6 @@
-"""담당: 고영창 (공통) | 여러 기능이 함께 쓰는 조회 (공통 계약 12장)
+"""담당: 모두 (공통) | 여러 기능이 함께 쓰는 조회 (공통 계약 12장)
 
-다른 담당자의 DAO는 부르지 않고, 함께 쓰는 조회는 여기만 쓴다. 더 필요하면 팀장에게 요청.
+다른 담당자의 DAO는 부르지 않고, 함께 쓰는 조회는 여기만 쓴다. 더 필요하면 팀에 알리고 여기에 추가한다.
 """
 from db import transaction
 from domain.entities import Department, Doctor, TimeSlot

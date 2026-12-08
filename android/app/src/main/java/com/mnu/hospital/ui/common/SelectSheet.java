@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 선택 시트 — 기본 목록 팝업·달력·시계 대신 한 줄에 하나씩 세로로 고르는 앱 스타일 창
+// 담당: 모두 (공통) | 선택 시트 — 기본 목록 팝업·달력·시계 대신 한 줄에 하나씩 세로로 고르는 앱 스타일 창
 // 사용법:
 //   SelectSheet.show(this, getText(R.string.xxx_title), labels, selectedIndex, index -> { ... });
 // labels 의 순서대로 카드가 한 줄씩 나오고, selectedIndex(없으면 -1) 는 파란 테두리로 표시된다.

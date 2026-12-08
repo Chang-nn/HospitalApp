@@ -12,6 +12,8 @@ from domain.entities import Doctor, TimeSlot
 
 
 class ScheduleQueryDao:
+    """의료진·예약 가능 날짜·시간대를 읽기 전용 MySQL 쿼리로 조회한다."""
+
     @staticmethod
     def find_doctors_by_department(department_id: int) -> list[Doctor]:
         """진료과 소속 의료진을 진료과 이름과 함께 의료진 이름순으로 조회한다."""

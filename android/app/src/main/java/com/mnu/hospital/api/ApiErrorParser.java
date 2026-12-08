@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 서버 오류 응답 {"error":{"code","message"}} 읽기
+// 담당: 모두 (공통) | 서버 오류 응답 {"error":{"code","message"}} 읽기
 package com.mnu.hospital.api;
 
 import com.google.gson.Gson;

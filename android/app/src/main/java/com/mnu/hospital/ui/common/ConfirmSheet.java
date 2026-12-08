@@ -1,4 +1,4 @@
-// 담당: 고영창 (공통) | 확인 시트 — 안드로이드 기본 확인 팝업 대신 화면 아래에서 올라오는 앱 스타일 창
+// 담당: 모두 (공통) | 확인 시트 — 안드로이드 기본 확인 팝업 대신 화면 아래에서 올라오는 앱 스타일 창
 // 사용법:
 //   new ConfirmSheet(this)
 //       .title(R.string.xxx_title).message(R.string.xxx_message)

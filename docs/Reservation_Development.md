@@ -1,6 +1,6 @@
 # 예약 관리 개발 및 테스트 기록
 
-HospitalApp의 ④ 예약 관리 기능을 설명한다. 담당자는 이동은이며, API 기준은 [공통 계약 v2.2의 9장 ④](00_공통_계약_v2.md)와 [예약 관리 작업지시서](작업지시서/04_이동은_예약관리.md)다.
+HospitalApp의 ④ 예약 관리 기능을 설명한다. 담당자는 이동은이며, API 기준은 [공통 계약 v2.3의 9장 ④](00_공통_계약_v2.md)와 [예약 관리 작업지시서](작업지시서/04_이동은_예약관리.md)다.
 
 ## 소스 코드 구조
 
@@ -41,3 +41,10 @@ gradle :app:testDebugUnitTest --tests com.mnu.hospital.api.ReservationApiTest
 | Android 화면·Retrofit, JUnit, 개발 기록 | `feature/reservation-app` · [Android PR #7](https://github.com/Chang-nn/HospitalApp/pull/7) |
 
 GitHub Desktop에서 변경 파일을 확인하고 `[④]`로 시작하는 커밋 메시지를 사용한다. 서버와 Android 변경을 각각 담당 브랜치에 커밋한다.
+
+## 이후 반영 (2026-12-08, 공통 화면 개선)
+
+- 확인창·토스트를 공통 부품 `ConfirmSheet`·`SelectSheet`·`Notice`로 바꿨다.
+- 예약을 확정하면 "예약 완료" 상세를 보여 주고, 내 예약이 없으면 [예약하러 가기] 버튼으로 일정 조회로 이동한다.
+- ③ 일정 조회에서 시간을 고르면 확인 시트를 거쳐 예약 화면으로 넘어온다.
+- 최신 `main` 기준: 서버 pytest 174개, Android JUnit 65개 모두 통과.

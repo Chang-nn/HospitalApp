@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 담당: 고영창 ① | 시작 화면 — 앱 이름·소개와 [로그인] [회원가입] -->
+<!-- 담당: 모두 (공통) | 시작 화면 — 앱 이름·소개와 [로그인] [회원가입] -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
