@@ -1,8 +1,15 @@
-"""담당: 이동은 ④ | 예약 DTO — ReservationDto (공통 계약 8장)
+"""담당: 이동은 ④ | 예약 조회 결과를 공통 계약의 JSON으로 변환한다."""
+from dto.common import iso
 
-필드 (JSON, camelCase):
-    reservationId, slotId, doctorId, doctorName, departmentName, startAt, endAt, status
 
-TODO(이동은): Entity/조회 결과 → dict 변환 함수를 만든다. 날짜시간은 dto.common.iso() 를 쓴다.
-    def reservation_dto(...) -> dict: ...
-"""
+def reservation_dto(row: dict) -> dict:
+    return {
+        "reservationId": row["reservation_id"],
+        "slotId": row["slot_id"],
+        "doctorId": row["doctor_id"],
+        "doctorName": row["doctor_name"],
+        "departmentName": row["department_name"],
+        "startAt": iso(row["start_at"]),
+        "endAt": iso(row["end_at"]),
+        "status": row["status"],
+    }

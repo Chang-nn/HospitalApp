@@ -1,48 +1,102 @@
-"""담당: 이동은 ④ | 예약 관리 — ReservationController (공통 계약 9장 ④) — 빈 자리
+"""담당: 이동은 ④ | 예약 관리 API (공통 계약 9장 ④)."""
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
-작업지시서: docs/작업지시서/04_이동은_예약관리.md
-- 라우트 함수(_route_*)는 요청 읽기 → Controller 호출 → JSON 응답만 한다.
-- 기능 로직은 ReservationController 의 메서드에, SQL 은 ReservationDao 에.
-- 회원 ID는 AuthService.current_member_id() 로만 얻는다.
-"""
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
-from errors import json_body, not_implemented
+from auth.auth_service import AuthService
+from dao.common_dao import CommonDao
+from dao.reservation_dao import ReservationDao
+from domain.entities import Reservation
+from dto.common import iso, time_slot_dto
+from dto.reservation import reservation_dto
+from errors import ApiError, json_body
 
 bp = Blueprint("reservation", __name__)
+_KST = timezone(timedelta(hours=9))
+
+
+def _slot_id(value) -> int:
+    if type(value) is not int or not 0 < value <= 2**63 - 1:
+        raise ApiError("INVALID_INPUT", "올바른 시간대를 선택해 주세요.", 400)
+    return value
+
+
+def _find_slot(slot_id: int):
+    slot = CommonDao.find_slot(slot_id)
+    if slot is None:
+        raise ApiError("NOT_FOUND", "시간대를 찾을 수 없습니다.", 404)
+    return slot
+
+
+def _own_reservation(reservation_id: int) -> dict:
+    member_id = AuthService.current_member_id()
+    reservation = ReservationDao.find_by_id(reservation_id)
+    if reservation is None:
+        raise ApiError("NOT_FOUND", "예약을 찾을 수 없습니다.", 404)
+    if reservation["member_id"] != member_id:
+        raise ApiError("FORBIDDEN", "본인의 예약만 처리할 수 있습니다.", 403)
+    return reservation
+
+
+def _can_change(reservation: dict) -> bool:
+    now = datetime.now(_KST).replace(tzinfo=None)
+    return reservation["status"] == "CONFIRMED" and reservation["start_at"] > now
 
 
 class ReservationController:
     @staticmethod
     def check_availability(slot_id: int) -> dict:
-        raise not_implemented()
+        AuthService.current_member_id()
+        slot = _find_slot(slot_id)
+        return {
+            "available": ReservationDao.is_slot_available(slot_id),
+            "slot": slot,
+        }
 
     @staticmethod
     def confirm_reservation(slot_id) -> dict:
-        raise not_implemented()
+        member_id = AuthService.current_member_id()
+        slot_id = _slot_id(slot_id)
+        _find_slot(slot_id)
+        reservation_id = ReservationDao.save(Reservation(None, member_id, slot_id))
+        return reservation_dto(ReservationDao.find_by_id(reservation_id))
 
     @staticmethod
     def get_my_reservations() -> list[dict]:
-        raise not_implemented()
+        member_id = AuthService.current_member_id()
+        return [reservation_dto(row) for row in ReservationDao.find_by_member(member_id)]
 
     @staticmethod
     def get_changeable_slots(reservation_id: int) -> list[dict]:
-        raise not_implemented()
+        reservation = _own_reservation(reservation_id)
+        if not _can_change(reservation):
+            return []
+        return [time_slot_dto(slot) for slot in ReservationDao.find_changeable_slots(reservation)]
 
     @staticmethod
     def change_reservation(reservation_id: int, new_slot_id) -> dict:
-        raise not_implemented()
+        reservation = _own_reservation(reservation_id)
+        return reservation_dto(ReservationDao.update_slot(reservation, _slot_id(new_slot_id)))
 
     @staticmethod
     def cancel_reservation(reservation_id: int) -> None:
-        raise not_implemented()
+        ReservationDao.mark_canceled(_own_reservation(reservation_id))
 
 
 @bp.get("/slots/<int:slot_id>/availability")
 @jwt_required()
 def _route_check_availability(slot_id: int):
-    return jsonify(ReservationController.check_availability(slot_id))
+    result = ReservationController.check_availability(slot_id)
+    slot = result["slot"]
+    response = jsonify({"available": result["available"]})
+    # slotId만 받은 앱이 확정 전에 보여 줄 정보. 계약의 JSON 본문은 그대로 보낸다.
+    response.headers["X-Slot-Doctor"] = quote(slot.doctor_name, safe="")
+    response.headers["X-Slot-Department"] = quote(slot.department_name, safe="")
+    response.headers["X-Slot-Start-At"] = iso(slot.start_at)
+    response.headers["X-Slot-End-At"] = iso(slot.end_at)
+    return response
 
 
 @bp.post("/reservations")
