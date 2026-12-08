@@ -194,7 +194,7 @@ public class ScheduleView extends AppCompatActivity {
                         item -> item.name, this::selectDoctor);
                 break;
             case DATES:
-                load(api.getAvailableDates(doctorId), R.string.schedule_choose_date, R.string.schedule_no_times,
+                load(api.getAvailableDates(doctorId), R.string.schedule_choose_date, R.string.schedule_no_dates,
                         DateTimeText::date, this::selectDate);
                 break;
             case TIMES:
@@ -203,19 +203,23 @@ public class ScheduleView extends AppCompatActivity {
                 break;
             case MY_SCHEDULE:
                 load(api.getMySlots(), R.string.schedule_my_slots, R.string.schedule_no_my_slots,
-                        this::formatMySlot, null);
+                        this::formatMySlot, null, slot -> slot.status);
                 break;
         }
     }
 
     private String formatMySlot(TimeSlotDto slot) {
-        int status = slot.status == SlotStatus.BOOKED ? R.string.schedule_booked : R.string.schedule_available;
         return getString(R.string.schedule_slot_summary,
-                DateTimeText.dateTime(slot.startAt), DateTimeText.time(slot.endAt), getString(status));
+                DateTimeText.dateTime(slot.startAt), DateTimeText.time(slot.endAt));
     }
 
     private <T> void load(Call<List<T>> call, int title, int emptyText,
                           Function<T, String> label, Consumer<T> select) {
+        load(call, title, emptyText, label, select, null);
+    }
+
+    private <T> void load(Call<List<T>> call, int title, int emptyText,
+                          Function<T, String> label, Consumer<T> select, Function<T, SlotStatus> status) {
         if (activeCall != null) {
             activeCall.cancel();
         }
@@ -251,7 +255,7 @@ public class ScheduleView extends AppCompatActivity {
                 if (step == Step.DATES || step == Step.TIMES) {
                     showChips(items, label, select);
                 } else {
-                    showCards(items, label, select);
+                    showCards(items, label, select, status);
                 }
             }
         };
@@ -282,7 +286,8 @@ public class ScheduleView extends AppCompatActivity {
         chipScroll.setVisibility(View.VISIBLE);
     }
 
-    private <T> void showCards(List<T> items, Function<T, String> label, Consumer<T> select) {
+    private <T> void showCards(List<T> items, Function<T, String> label, Consumer<T> select,
+                               Function<T, SlotStatus> status) {
         int layout = select == null ? R.layout.item_schedule_entry : R.layout.item_schedule_choice;
         list.setAdapter(new RecyclerView.Adapter<ScheduleCard>() {
             @NonNull
@@ -296,6 +301,11 @@ public class ScheduleView extends AppCompatActivity {
             public void onBindViewHolder(@NonNull ScheduleCard holder, int position) {
                 T item = items.get(position);
                 holder.text.setText(label.apply(item));
+                if (status != null) {
+                    SlotStatus slotStatus = status.apply(item);
+                    holder.availableBadge.setVisibility(slotStatus == SlotStatus.AVAILABLE ? View.VISIBLE : View.GONE);
+                    holder.bookedBadge.setVisibility(slotStatus == SlotStatus.BOOKED ? View.VISIBLE : View.GONE);
+                }
                 if (select != null) {
                     holder.card.setChecked(false);
                     holder.card.setOnClickListener(v -> {
@@ -316,11 +326,15 @@ public class ScheduleView extends AppCompatActivity {
     private static class ScheduleCard extends RecyclerView.ViewHolder {
         final MaterialCardView card;
         final TextView text;
+        final View availableBadge;
+        final View bookedBadge;
 
         ScheduleCard(MaterialCardView card) {
             super(card);
             this.card = card;
             text = card.findViewById(R.id.schedule_item_text);
+            availableBadge = card.findViewById(R.id.schedule_available_badge);
+            bookedBadge = card.findViewById(R.id.schedule_booked_badge);
         }
     }
 }
