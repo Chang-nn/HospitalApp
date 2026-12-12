@@ -52,6 +52,7 @@
 - [개발 계획 v2](docs/개발계획_v2.md) — 분담, Git 규칙, 일정
 - [작업지시서](docs/작업지시서/) — [시작 안내(전원)](docs/작업지시서/00_시작안내_전원.md), 기능별 지시서
 - 기능별 개발·테스트 결과서: [④ 예약 관리](docs/Reservation_Development.md), [⑤ 의료진 일정 입력](docs/ScheduleInput_Development.md)
+- [통합 시험 결과서](docs/통합테스트.md) — 시나리오 7개, 화면 캡처 포함 ([캡처 폴더](docs/통합테스트_캡처/))
 - [시험 계정](docs/시험계정.md)
 
 ## 폴더

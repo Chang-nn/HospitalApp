@@ -874,7 +874,9 @@ public class ScheduleInputView extends HospitalActivity {
 
         new ConfirmSheet(this)
                 .title(R.string.schedule_input_delete_title)
-                .message(R.string.schedule_input_delete_message)
+                .message(getString(R.string.schedule_input_delete_message,
+                        getString(R.string.schedule_input_time_range,
+                                DateTimeText.dateTime(slot.startAt), DateTimeText.time(slot.endAt))))
                 .confirm(R.string.schedule_input_delete, true)
                 .onConfirm(input -> {
 

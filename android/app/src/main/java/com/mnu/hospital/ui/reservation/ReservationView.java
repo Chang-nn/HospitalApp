@@ -187,7 +187,11 @@ public class ReservationView extends HospitalActivity {
                 showMessage(R.string.reservation_list_empty);
                 // 빈 목록에서 바로 일정 조회로
                 showAction(primary, R.string.reservation_go_schedule,
-                        () -> startActivity(new Intent(this, ScheduleView.class)));
+                        () -> {
+                            // 예약을 마치고 돌아왔을 때 빈 목록이 남지 않도록 이 화면은 닫는다
+                            startActivity(new Intent(this, ScheduleView.class));
+                            finish();
+                        });
             }
             for (ReservationDto reservation : reservations) {
                 View row = addSummary(reservation.doctorName, reservation.departmentName,

@@ -26,3 +26,6 @@ android/.kotlin/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# zip files (submission bundles, capture archives)
+*.zip

@@ -149,6 +149,18 @@ public class ScheduleView extends HospitalActivity {
         outState.putString("departmentName", departmentName);
     }
 
+    /**
+     * 예약 화면 등에서 돌아오면 날짜·시간 목록을 다시 불러온다.
+     * 방금 예약한 시간이 "예약 마감"으로, 남은 자리 수가 줄어든 값으로 바로 보이게 한다.
+     */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (step == Step.DATES || step == Step.TIMES || step == Step.MY_SCHEDULE) {
+            showStep();
+        }
+    }
+
     @Override
     protected void onDestroy() {
         if (activeCall != null) {
@@ -352,6 +364,11 @@ public class ScheduleView extends HospitalActivity {
                     return;
                 }
                 retry.setVisibility(View.GONE);
+                // 추천 결과에서 바로 들어오면 진료과 이름을 모르므로 의료진 정보에서 채워 경로에 보인다
+                if (departmentName == null && !items.isEmpty() && items.get(0) instanceof DoctorDto) {
+                    departmentName = ((DoctorDto) items.get(0)).departmentName;
+                    showPath();
+                }
                 if (items.isEmpty()) {
                     emptyMessage.setText(emptyText);
                     emptyMessage.setVisibility(View.VISIBLE);

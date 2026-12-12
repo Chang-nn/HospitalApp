@@ -2,7 +2,7 @@
 <!-- 담당: 고영창 ① -->
 <resources>
     <string name="start_headline">AI 병원 진료 예약</string>
-    <string name="start_intro">증상을 말하면 알맞은 진료과를 추천하고\n원하는 의료진·시간으로 바로 예약해요.</string>
+    <string name="start_intro">증상에 맞는 진료과를 추천하고\n원하는 의료진·시간으로 바로 예약해요.</string>
     <string name="start_feature_symptom">🩺  증상으로 진료과 추천</string>
     <string name="start_feature_schedule">📅  진료과·의료진별 예약 가능 시간</string>
     <string name="start_feature_reservation">✅  예약 확인·변경·취소</string>
