@@ -45,11 +45,19 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/schedule_input_doctor_label"
+                    android:textAppearance="@style/TextAppearance.Hospital.BodySecondary" />
+
+                <!-- 의료진 번호는 목록에서 고르면 코드가 채운다 (화면에는 숨김) -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/layoutScheduleDoctorId"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/schedule_input_doctor_id">
+                    android:hint="@string/schedule_input_doctor_id"
+                    android:visibility="gone">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/editScheduleDoctorId"
@@ -65,7 +73,7 @@
                     style="@style/Widget.Hospital.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
+                    android:layout_marginTop="@dimen/space_xs"
                     android:text="@string/schedule_input_doctor_search" />
 
             </LinearLayout>

@@ -8,11 +8,11 @@
     <string name="schedule_choose_time">시간 선택</string>
     <string name="schedule_my_slots">내 일정 보기</string>
     <string name="schedule_retry">다시 시도</string>
-    <string name="schedule_no_departments">등록된 진료과가 없습니다.</string>
-    <string name="schedule_no_doctors">해당 진료과에 등록된 의료진이 없습니다.</string>
-    <string name="schedule_no_dates">예약 가능한 날짜가 없습니다.</string>
-    <string name="schedule_no_times">예약 가능한 시간이 없습니다.</string>
-    <string name="schedule_no_my_slots">오늘 이후 등록된 일정이 없습니다.</string>
+    <string name="schedule_no_departments">등록된 진료과가 없어요.</string>
+    <string name="schedule_no_doctors">이 진료과에 등록된 의료진이 없어요.</string>
+    <string name="schedule_no_dates">예약할 수 있는 날짜가 없어요.</string>
+    <string name="schedule_no_times">예약할 수 있는 시간이 없어요.</string>
+    <string name="schedule_no_my_slots">오늘 이후 등록된 일정이 없어요.</string>
     <string name="schedule_booked">예약됨</string>
     <string name="schedule_available">예약 가능</string>
     <string name="schedule_closed">예약 마감</string>

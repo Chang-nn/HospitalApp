@@ -24,17 +24,17 @@
     </string-array>
     <string name="symptom_action_analyze">진료과 추천받기</string>
     <string name="symptom_voice_prompt">증상을 말씀해 주세요</string>
-    <string name="symptom_voice_unavailable">이 기기에서는 음성 입력을 사용할 수 없습니다.</string>
-    <string name="symptom_voice_empty">음성을 알아듣지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="symptom_voice_unavailable">이 기기에서는 음성 입력을 쓸 수 없어요.</string>
+    <string name="symptom_voice_empty">음성을 알아듣지 못했어요. 다시 시도해 주세요.</string>
     <string name="symptom_error_too_short">증상을 2자 이상 입력해 주세요.</string>
     <string name="symptom_error_too_long">증상은 500자 이하로 입력해 주세요.</string>
-    <string name="symptom_privacy_note">입력한 증상은 진료과 추천에만 쓰고 저장하지 않아요. 추천 결과는 참고용이며 진단이 아닙니다.</string>
+    <string name="symptom_privacy_note">입력한 증상은 진료과 추천에만 쓰고 저장하지 않아요. 추천 결과는 참고용이며 진단이 아니에요.</string>
 
     <!-- 추천 결과 -->
     <string name="analysis_headline">이 진료과를 추천해요</string>
     <string name="analysis_headline_failed">진료과를 찾지 못했어요</string>
     <string name="analysis_headline_timeout">분석이 늦어지고 있어요</string>
-    <string name="analysis_emergency_title">응급 증상이 의심됩니다</string>
+    <string name="analysis_emergency_title">응급 증상이 의심돼요</string>
     <string name="analysis_emergency_desc">증상이 심하거나 갑자기 나빠지면 바로 119에 연락하거나 응급실로 가세요.</string>
     <string name="analysis_action_call_119">119 전화 걸기</string>
     <string name="analysis_departments_label">추천 진료과</string>
@@ -42,6 +42,6 @@
     <string name="analysis_action_open_schedule">이 진료과 일정 보기</string>
     <string name="analysis_action_choose_myself">진료과 직접 선택</string>
     <string name="analysis_action_retry">증상 다시 입력</string>
-    <string name="analysis_failed">증상을 분석하지 못했습니다. 진료과를 직접 선택해 주세요.</string>
-    <string name="analysis_timeout">분석 시간이 초과되었습니다. 진료과를 직접 선택해 주세요.</string>
+    <string name="analysis_failed">증상을 분석하지 못했어요. 진료과를 직접 선택해 주세요.</string>
+    <string name="analysis_timeout">분석 시간이 초과됐어요. 진료과를 직접 선택해 주세요.</string>
 </resources>

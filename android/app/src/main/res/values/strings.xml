@@ -2,8 +2,8 @@
 <!-- 담당: 모두 (공통) | 공통 문구. 기능별 문구는 strings_<기능>.xml 에 -->
 <resources>
     <string name="app_name">병원 예약</string>
-    <string name="error_network">서버에 연결할 수 없습니다.</string>
-    <string name="error_session_expired">로그인이 필요합니다. 다시 로그인하세요.</string>
+    <string name="error_network">서버에 연결할 수 없어요.</string>
+    <string name="error_session_expired">로그인이 필요해요. 다시 로그인해 주세요.</string>
     <string name="action_ok">확인</string>
     <string name="action_cancel">취소</string>
     <string name="action_home">홈으로</string>

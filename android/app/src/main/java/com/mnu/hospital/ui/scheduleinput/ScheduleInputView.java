@@ -19,6 +19,8 @@ import com.mnu.hospital.api.ApiClient;
 import com.mnu.hospital.api.DateTimeText;
 import com.mnu.hospital.api.ScheduleManageApi;
 import com.mnu.hospital.api.TokenStore;
+import com.mnu.hospital.api.dto.DepartmentDto;
+import com.mnu.hospital.api.dto.DoctorDto;
 import com.mnu.hospital.api.dto.MemberRole;
 import com.mnu.hospital.api.dto.ScheduleAction;
 import com.mnu.hospital.api.dto.SlotStatus;
@@ -173,7 +175,7 @@ public class ScheduleInputView extends HospitalActivity {
     private void setupListeners() {
 
         btnDoctorSearch.setOnClickListener(
-                v -> searchDoctor()
+                v -> pickDoctor()
         );
 
         btnDate.setOnClickListener(
@@ -250,7 +252,99 @@ public class ScheduleInputView extends HospitalActivity {
         }
     }
 
-    // 관리자 전용 의료진 검색
+    // 관리자 전용 의료진 선택
+    /**
+     * 진료과별 의료진을 모두 불러와 "진료과 · 이름" 목록 시트로 보여 준다.
+     * 고르면 그 의료진 번호로 일정을 조회한다 ({@link #searchDoctor()}).
+     */
+    private void pickDoctor() {
+
+        if (busy) {
+            return;
+        }
+
+        setBusy(true);
+
+        api.getDepartments().enqueue(new ApiCallback<List<DepartmentDto>>(this) {
+            @Override
+            public void onSuccess(List<DepartmentDto> departments) {
+                List<DoctorDto> doctors = new ArrayList<>();
+                loadDoctors(departments == null ? new ArrayList<>() : departments, 0, doctors);
+            }
+
+            @Override
+            public void onComplete() {
+                setBusy(false);
+            }
+        });
+    }
+
+    /**
+     * 진료과를 하나씩 차례로 조회해 의료진을 모은 뒤 선택 시트를 띄운다.
+     *
+     * @param departments 진료과 목록
+     * @param index 이번에 조회할 진료과 위치
+     * @param doctors 지금까지 모은 의료진
+     */
+    private void loadDoctors(List<DepartmentDto> departments, int index, List<DoctorDto> doctors) {
+
+        if (index >= departments.size()) {
+            showDoctorChoices(doctors);
+            return;
+        }
+
+        setBusy(true);
+
+        api.getDoctors(departments.get(index).departmentId).enqueue(
+                new ApiCallback<List<DoctorDto>>(this) {
+                    @Override
+                    public void onSuccess(List<DoctorDto> body) {
+                        if (body != null) {
+                            doctors.addAll(body);
+                        }
+                        loadDoctors(departments, index + 1, doctors);
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        setBusy(false);
+                    }
+                });
+    }
+
+    /**
+     * 모은 의료진을 선택 시트로 보여 주고, 고르면 버튼에 이름을 표시하고 일정을 조회한다.
+     *
+     * @param doctors 고를 수 있는 의료진 목록
+     */
+    private void showDoctorChoices(List<DoctorDto> doctors) {
+
+        if (doctors.isEmpty()) {
+            showMessage(R.string.schedule_input_doctor_empty);
+            return;
+        }
+
+        List<String> labels = new ArrayList<>();
+        int checked = -1;
+
+        for (int i = 0; i < doctors.size(); i++) {
+            DoctorDto doctor = doctors.get(i);
+            labels.add(getString(R.string.schedule_input_doctor_choice,
+                    doctor.departmentName, doctor.name));
+            if (doctorId != null && doctor.doctorId != null
+                    && doctor.doctorId.longValue() == doctorId.longValue()) {
+                checked = i;
+            }
+        }
+
+        SelectSheet.show(this, getText(R.string.schedule_input_doctor_label), labels, checked, index -> {
+            DoctorDto doctor = doctors.get(index);
+            editDoctorId.setText(String.valueOf(doctor.doctorId));
+            btnDoctorSearch.setText(labels.get(index));
+            searchDoctor();
+        });
+    }
+
     /**
      * 관리자가 입력한 의료진 번호가 양의 정수인지 확인하고 해당 일정을 조회한다.
      */

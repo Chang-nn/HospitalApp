@@ -193,13 +193,45 @@ public class ReservationView extends HospitalActivity {
                             finish();
                         });
             }
+            // 앞으로 받을 예약은 가까운 순으로 위에, 지난·취소된 예약은 최근 순으로 아래에 나눠 보여 준다
+            List<ReservationDto> upcoming = new ArrayList<>();
+            List<ReservationDto> history = new ArrayList<>();
             for (ReservationDto reservation : reservations) {
-                View row = addSummary(reservation.doctorName, reservation.departmentName,
-                        reservation.startAt, reservation.endAt, reservation.status);
-                row.setFocusable(true);
-                row.setOnClickListener(view -> selectReservation(reservation));
+                if (reservation.status == ReservationStatus.CONFIRMED && isFuture(reservation.startAt)) {
+                    upcoming.add(reservation);
+                } else {
+                    history.add(reservation);
+                }
             }
+            upcoming.sort((a, b) -> String.valueOf(a.startAt).compareTo(String.valueOf(b.startAt)));
+            addSection(getString(R.string.reservation_section_upcoming, upcoming.size()), upcoming);
+            addSection(getString(R.string.reservation_section_history, history.size()), history);
         }, this::showLoadError);
+    }
+
+    /**
+     * 내 예약 목록의 한 구역(제목 + 예약 줄)을 그린다. 비어 있는 구역은 그리지 않는다.
+     *
+     * @param title 구역 제목 (예: "예정된 예약 (2)")
+     * @param reservations 이 구역에 넣을 예약
+     */
+    private void addSection(String title, List<ReservationDto> reservations) {
+        if (reservations.isEmpty()) {
+            return;
+        }
+        TextView header = new TextView(this);
+        header.setText(title);
+        header.setTextAppearance(R.style.TextAppearance_Hospital_Subtitle);
+        int top = content.getChildCount() == 0 ? 0 : getResources().getDimensionPixelSize(R.dimen.space_xl);
+        header.setPadding(0, top, 0, getResources().getDimensionPixelSize(R.dimen.space_s));
+        ViewCompat.setAccessibilityHeading(header, true);
+        content.addView(header);
+        for (ReservationDto reservation : reservations) {
+            View row = addSummary(reservation.doctorName, reservation.departmentName,
+                    reservation.startAt, reservation.endAt, reservation.status);
+            row.setFocusable(true);
+            row.setOnClickListener(view -> selectReservation(reservation));
+        }
     }
 
     private void selectReservation(ReservationDto reservation) {

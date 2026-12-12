@@ -26,13 +26,13 @@
     <string name="member_error_empty">아이디와 비밀번호를 입력하세요.</string>
     <string name="member_error_login_id">아이디는 영문·숫자·_ 4~20자로 입력하세요.</string>
     <string name="member_error_password">비밀번호는 8~64자로 입력하세요.</string>
-    <string name="member_error_password_confirm">비밀번호가 서로 다릅니다.</string>
+    <string name="member_error_password_confirm">비밀번호가 서로 달라요.</string>
     <string name="member_sign_up_done">가입을 환영해요! 바로 로그인했어요.</string>
     <string name="member_withdraw_title">회원 탈퇴</string>
-    <string name="member_withdraw_message">탈퇴하면 확정된 예약이 모두 취소되고 다시 로그인할 수 없습니다. 비밀번호를 입력하세요.</string>
+    <string name="member_withdraw_message">탈퇴하면 확정된 예약이 모두 취소되고 다시 로그인할 수 없어요. 비밀번호를 입력해 주세요.</string>
     <string name="member_withdraw_confirm">탈퇴</string>
     <string name="member_error_password_empty">비밀번호를 입력하세요.</string>
-    <string name="member_withdraw_done">탈퇴되었습니다.</string>
+    <string name="member_withdraw_done">탈퇴했어요.</string>
     <string name="member_subtitle_login">진료 예약을 시작하려면 로그인하세요.</string>
     <string name="member_subtitle_sign_up">아이디와 비밀번호만 있으면 가입할 수 있어요.</string>
 

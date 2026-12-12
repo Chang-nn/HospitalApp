@@ -2,6 +2,8 @@
 
 package com.mnu.hospital.api;
 
+import com.mnu.hospital.api.dto.DepartmentDto;
+import com.mnu.hospital.api.dto.DoctorDto;
 import com.mnu.hospital.api.dto.TimeSlotDto;
 
 import java.util.List;
@@ -22,6 +24,25 @@ import retrofit2.http.Path;
  * 일정 등록, 수정, 삭제 요청을 처리한다.
  */
 public interface ScheduleManageApi {
+
+    /**
+     * 관리자가 의료진을 목록에서 고를 수 있도록 진료과 전체를 조회한다 (공통 계약 9장 ③과 같은 API).
+     *
+     * @return 진료과 목록을 포함하는 API 호출 객체
+     */
+    @GET("departments")
+    Call<List<DepartmentDto>> getDepartments();
+
+    /**
+     * 관리자가 의료진을 목록에서 고를 수 있도록 진료과의 의료진을 조회한다 (공통 계약 9장 ③과 같은 API).
+     *
+     * @param departmentId 진료과 고유 번호
+     * @return 의료진 목록을 포함하는 API 호출 객체
+     */
+    @GET("departments/{departmentId}/doctors")
+    Call<List<DoctorDto>> getDoctors(
+            @Path("departmentId") long departmentId
+    );
 
     /**
      * 지정된 의료진의 기존 진료 일정을 조회한다.
